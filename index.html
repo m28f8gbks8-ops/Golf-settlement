@@ -1,0 +1,1813 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>라운딩 내기·정산 계산기</title>
+<meta name="description" content="골프 라운딩 후 타수 내기(배판 2배)·버디 축하금·공동경비 1/N을 한 번에 정산하는 무료 계산기. 최소 송금 가이드와 카톡 붙여넣기용 정산표를 바로 만들어 줍니다.">
+<meta name="theme-color" content="#14422c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9B%B3%3C/text%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="라운딩 내기·정산 계산기">
+<meta property="og:title" content="라운딩 내기·정산 계산기 ⛳ 배판·버디 축하금">
+<meta property="og:description" content="타수 내기·배판 2배·버디 축하금·공동경비 1/N을 한 번에 정산. 최소 송금 가이드와 카톡 정산표까지.">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="라운딩 내기·정산 계산기 ⛳ 배판·버디 축하금">
+<meta name="twitter:description" content="타수 내기·배판 2배·버디 축하금·공동경비 1/N을 한 번에 정산. 최소 송금 가이드와 카톡 정산표까지.">
+<style>
+/*
+  디자인 구상:
+  1) 클럽하우스 잔디 위 클래식 골프 스코어카드 (진한 마스터즈 그린 바탕 + 아이보리 카드 + 골드 라인)
+  2) 라커룸 황동 명패 스타일의 스코어 보드
+  3) 티샷 스톱워치 스타일의 형광 옐로우 미니 계기판
+  선택: 1번 — 라운딩 직후 클럽하우스에서 4명이 바로 모여 타수와 밥값을 정리하는 감성에 가장 잘 맞음.
+  바탕: 깊은 페어웨이 그린 (#14422c), 카드: 깨끗한 스코어카드 아이보리 (#fbf9f2), 포인트: 골드 (#b89038), 플러스 (#186e40), 마이너스 (#b0332b).
+*/
+:root {
+  --bg: #14422c;
+  --bg-deep: #0d2c1d;
+  --card: #fbf9f2;
+  --card-sub: #f0ece0;
+  --line: #d6cfb8;
+  --ink: #16231c;
+  --muted: #556159;
+  --gold: #a9812b;
+  --gold-soft: #efe4c6;
+  --win: #186e40;
+  --win-bg: #e2f2e8;
+  --lose: #b0332b;
+  --lose-bg: #f9e4e2;
+  --accent: #14422c;
+  --accent-ink: #fbf9f2;
+  --shadow: 0 10px 28px rgba(5, 22, 14, 0.28);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0c2318;
+    --bg-deep: #07160f;
+    --card: #162a20;
+    --card-sub: #1e372a;
+    --line: #2d4b3b;
+    --ink: #f3f0e6;
+    --muted: #a6b7ad;
+    --gold: #dfb862;
+    --gold-soft: #312c1d;
+    --win: #5ed08c;
+    --win-bg: #153424;
+    --lose: #ff8b83;
+    --lose-bg: #3b1c1a;
+    --accent: #dfb862;
+    --accent-ink: #122119;
+    --shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+  }
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+  line-height: 1.45;
+  overflow-x: hidden;
+}
+
+body {
+  min-height: 100vh;
+  padding: 18px 14px calc(32px + env(safe-area-inset-bottom));
+  background-image:
+    radial-gradient(circle at 18% 0%, rgba(255, 248, 220, 0.08), transparent 42%),
+    radial-gradient(circle at 88% 100%, rgba(223, 184, 98, 0.10), transparent 45%);
+}
+
+.wrap {
+  max-width: 760px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.hero {
+  color: #fbf9f2;
+  padding: 4px 4px 2px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.hero h1 {
+  margin: 0;
+  font-family: "Do Hyeon", "Pretendard", sans-serif;
+  font-size: clamp(26px, 6.2vw, 34px);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+}
+
+.hero p {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: rgba(251, 249, 242, 0.82);
+}
+
+.reset-btn {
+  appearance: none;
+  border: 1px solid rgba(251, 249, 242, 0.35);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fbf9f2;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 10px 14px;
+  min-height: 44px;
+  border-radius: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.reset-btn:active {
+  transform: scale(0.97);
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 18px 16px;
+  box-shadow: var(--shadow);
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.section-title {
+  margin: 0;
+  font-family: "Do Hyeon", "Pretendard", sans-serif;
+  font-size: 19px;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+}
+
+.section-note {
+  font-size: 12px;
+  color: var(--muted);
+}
+.section-note.on {
+  color: var(--win);
+  font-weight: 700;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+@media (min-width: 680px) {
+  .grid-2 {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+}
+
+.field-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.chip {
+  appearance: none;
+  border: 1.5px solid var(--line);
+  background: var(--card-sub);
+  color: var(--ink);
+  font-family: "JetBrains Mono", "Pretendard", monospace;
+  font-size: 13px;
+  font-weight: 700;
+  min-height: 44px;
+  padding: 0 13px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: transform 0.08s ease, background 0.12s ease, border-color 0.12s ease;
+}
+.chip:active {
+  transform: scale(0.96);
+}
+.chip.active {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+
+.input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.text-input, .num-input, .select-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1.5px solid var(--line);
+  background: var(--card-sub);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  outline: none;
+}
+
+.text-input:focus, .num-input:focus, .select-input:focus {
+  border-color: var(--gold);
+}
+
+.num-input {
+  font-family: "JetBrains Mono", "Pretendard", monospace;
+  text-align: right;
+}
+
+.unit {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* ── 추가 룰 (배판 · 버디 축하금) ── */
+.extra-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.extra-head {
+  appearance: none;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px;
+  min-height: 58px;
+  cursor: pointer;
+  text-align: left;
+}
+.extra-head:active {
+  background: var(--card-sub);
+}
+.extra-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+.extra-status {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  background: var(--card-sub);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 4px 10px;
+  white-space: nowrap;
+  max-width: 55%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.extra-status.on {
+  color: var(--win);
+  background: var(--win-bg);
+  border-color: transparent;
+}
+.extra-chevron {
+  font-size: 16px;
+  color: var(--muted);
+  transition: transform 0.15s ease;
+  flex-shrink: 0;
+}
+.extra-card.open .extra-chevron {
+  transform: rotate(180deg);
+}
+
+.extra-body {
+  padding: 0 16px 16px;
+}
+.extra-divider {
+  border-top: 1px dashed var(--line);
+  margin-bottom: 4px;
+}
+
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
+  padding: 6px 0;
+  cursor: pointer;
+}
+.toggle-row-gap {
+  margin-top: 6px;
+  border-top: 1px dashed var(--line);
+  padding-top: 12px;
+}
+.toggle-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.toggle-name {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.toggle-desc {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.switch {
+  position: relative;
+  display: inline-flex;
+  width: 52px;
+  height: 32px;
+  flex-shrink: 0;
+}
+.switch input {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border-radius: 999px;
+  background: var(--line);
+  cursor: pointer;
+  position: relative;
+  transition: background 0.15s ease;
+}
+.switch input::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: transform 0.15s ease;
+}
+.switch input:checked {
+  background: var(--accent);
+}
+.switch input:checked::after {
+  transform: translateX(20px);
+}
+.switch input:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.rule-note {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.rule-note.on {
+  color: var(--win);
+  font-weight: 700;
+}
+
+.birdie-controls {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--card-sub);
+  border: 1px solid var(--line);
+}
+
+.rule-active-note {
+  margin: -2px 0 12px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: var(--win-bg);
+  color: var(--win);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.players-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.player-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 12px;
+  background: var(--card-sub);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.player-name {
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  width: 100%;
+}
+.player-name:focus {
+  background: var(--card);
+  border-color: var(--gold);
+  outline: none;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.step-btn {
+  appearance: none;
+  border: 1.5px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 20px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.step-btn:active {
+  transform: scale(0.93);
+  background: var(--gold-soft);
+}
+
+.score-val {
+  width: 58px;
+  height: 44px;
+  text-align: center;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 18px;
+  font-weight: 700;
+  border-radius: 10px;
+  border: 1.5px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+}
+
+.birdie-row {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 8px;
+  margin-top: 2px;
+  border-top: 1px dashed var(--line);
+}
+.birdie-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.player-meta {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px 10px;
+  font-size: 13px;
+  padding: 2px 4px 0;
+  color: var(--muted);
+  border-top: 1px dashed var(--line);
+  margin-top: 2px;
+  padding-top: 7px;
+}
+.meta-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.badge {
+  display: inline-block;
+  font-family: "JetBrains Mono", "Pretendard", monospace;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+.badge.win {
+  color: var(--win);
+  background: var(--win-bg);
+}
+.badge.lose {
+  color: var(--lose);
+  background: var(--lose-bg);
+}
+.badge.even {
+  color: var(--muted);
+  background: var(--card);
+  border: 1px solid var(--line);
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+@media (min-width: 520px) {
+  .summary-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.sum-box {
+  background: var(--card-sub);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 10px;
+  text-align: center;
+  min-width: 0;
+}
+
+.sum-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sum-score {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.sum-break {
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+  text-align: left;
+}
+.sum-break-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0 4px;
+  color: var(--muted);
+}
+.sum-break-row span:first-child {
+  white-space: nowrap;
+}
+.sum-break-row span:last-child {
+  font-family: "JetBrains Mono", "Pretendard", monospace;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.sum-break-row.plus span:last-child { color: var(--win); }
+.sum-break-row.minus span:last-child { color: var(--lose); }
+
+.sum-money {
+  font-family: "JetBrains Mono", "Pretendard", monospace;
+  font-size: 15px;
+  font-weight: 700;
+  margin-top: 6px;
+}
+.sum-money.sum-final {
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+.sum-money.win { color: var(--win); }
+.sum-money.lose { color: var(--lose); }
+.sum-money.even { color: var(--muted); }
+
+.transfer-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.transfer-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--gold-soft);
+  border: 1px solid var(--line);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.transfer-amt {
+  font-family: "JetBrains Mono", "Pretendard", monospace;
+  font-size: 16px;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+@media (prefers-color-scheme: dark) {
+  .transfer-amt {
+    color: var(--gold);
+  }
+}
+
+.empty-note {
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--card-sub);
+  border: 1px dashed var(--line);
+  font-size: 14px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.primary-btn {
+  appearance: none;
+  width: 100%;
+  min-height: 48px;
+  border: none;
+  border-radius: 14px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 12px 16px;
+  transition: transform 0.08s ease, opacity 0.12s ease;
+}
+.primary-btn:active {
+  transform: scale(0.985);
+}
+
+.copy-fallback {
+  margin-top: 10px;
+  display: none;
+}
+.copy-fallback.show {
+  display: block;
+}
+.copy-fallback textarea {
+  width: 100%;
+  min-height: 118px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1.5px solid var(--gold);
+  background: var(--card-sub);
+  color: var(--ink);
+  font-family: "JetBrains Mono", "Pretendard", monospace;
+  font-size: 12px;
+  resize: vertical;
+}
+
+.toast {
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  min-height: 18px;
+  color: var(--win);
+}
+.toast.err { color: var(--lose); }
+
+.confirm-bar {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--lose-bg);
+  color: var(--lose);
+  font-size: 13px;
+  font-weight: 700;
+}
+.confirm-bar.show {
+  display: flex;
+}
+.mini-btn {
+  appearance: none;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.mini-btn.solid {
+  background: var(--lose);
+  color: #fff;
+  border-color: var(--lose);
+}
+
+/* ── 푸터 (SITE_CONFIG URL이 있을 때만 표시) ── */
+.site-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.footer-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 14px 16px;
+  box-shadow: var(--shadow);
+}
+.footer-kicker {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.footer-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: underline;
+  word-break: break-all;
+}
+.footer-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  text-align: center;
+  line-height: 1.35;
+}
+.footer-btn.ghost {
+  background: var(--card-sub);
+  color: var(--ink);
+  border: 1.5px solid var(--line);
+}
+.partner-notice {
+  margin: 10px 0 0;
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div>
+      <h1>라운딩 내기·정산 계산기</h1>
+      <p>타수 차이 내기 + 밥값·카트비 1/N을 한 번에 계산해요</p>
+    </div>
+    <button type="button" class="reset-btn" id="resetToggle">초기화</button>
+  </header>
+
+  <div class="confirm-bar" id="confirmBar">
+    <span>입력한 타수·경비·추가 룰을 기본 예시로 되돌릴까요?</span>
+    <div style="display:flex;gap:6px;flex-shrink:0;">
+      <button type="button" class="mini-btn" id="cancelReset">취소</button>
+      <button type="button" class="mini-btn solid" id="doReset">초기화</button>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <section class="card">
+      <div class="section-head">
+        <h2 class="section-title">내기 규칙</h2>
+        <span class="section-note" id="stakeRuleNote">스트로크 타수 차</span>
+      </div>
+
+      <span class="field-label">인원</span>
+      <div class="chip-row" id="countChips">
+        <button type="button" class="chip" data-count="2">2명</button>
+        <button type="button" class="chip" data-count="3">3명</button>
+        <button type="button" class="chip" data-count="4">4명</button>
+      </div>
+
+      <span class="field-label">타당 금액</span>
+      <div class="chip-row" id="stakeChips">
+        <button type="button" class="chip" data-stake="1000">1천</button>
+        <button type="button" class="chip" data-stake="2000">2천</button>
+        <button type="button" class="chip" data-stake="5000">5천</button>
+        <button type="button" class="chip" data-stake="10000">1만</button>
+      </div>
+      <div class="input-row">
+        <input type="number" id="stakeInput" class="num-input" min="0" step="500" inputmode="numeric" aria-label="타당 금액">
+        <span class="unit">원 / 타</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-head">
+        <h2 class="section-title">공동 경비 (1/N)</h2>
+        <span class="section-note">선택 입력</span>
+      </div>
+
+      <span class="field-label">식사 · 그늘집 · 카트비 총액</span>
+      <div class="input-row" style="margin-bottom:12px;">
+        <input type="number" id="expenseInput" class="num-input" min="0" step="1000" inputmode="numeric" aria-label="공동 경비 총액">
+        <span class="unit">원</span>
+      </div>
+
+      <span class="field-label">먼저 결제한 사람</span>
+      <select id="payerSelect" class="select-input" aria-label="먼저 결제한 사람"></select>
+      <p class="section-note" id="perHeadNote" style="margin:8px 0 0;"></p>
+    </section>
+  </div>
+
+  <section class="card extra-card" id="extraCard">
+    <button type="button" class="extra-head" id="extraToggle" aria-expanded="false" aria-controls="extraBody">
+      <span class="extra-title-wrap">
+        <span class="section-title">추가 룰</span>
+        <span class="section-note">배판 · 버디 축하금 (선택)</span>
+      </span>
+      <span class="extra-status" id="extraStatus">꺼짐</span>
+      <span class="extra-chevron" aria-hidden="true">▾</span>
+    </button>
+    <div class="extra-body" id="extraBody" hidden>
+      <div class="extra-divider"></div>
+
+      <label class="toggle-row" for="doubleToggle">
+        <span class="toggle-text">
+          <span class="toggle-name">배판 (전체 2배)</span>
+          <span class="toggle-desc">타수 내기 손익을 2배로 계산해요</span>
+        </span>
+        <span class="switch"><input type="checkbox" id="doubleToggle" role="switch" aria-label="배판 전체 2배"></span>
+      </label>
+      <p class="rule-note" id="doubleNote"></p>
+
+      <label class="toggle-row toggle-row-gap" for="birdieToggle">
+        <span class="toggle-text">
+          <span class="toggle-name">버디 축하금</span>
+          <span class="toggle-desc">버디 1개마다 나머지 전원이 축하금을 보내요</span>
+        </span>
+        <span class="switch"><input type="checkbox" id="birdieToggle" role="switch" aria-label="버디 축하금"></span>
+      </label>
+
+      <div class="birdie-controls" id="birdieControls" hidden>
+        <span class="field-label">버디 1개당 축하금</span>
+        <div class="chip-row" id="birdieChips">
+          <button type="button" class="chip" data-birdie="5000">5천</button>
+          <button type="button" class="chip" data-birdie="10000">1만</button>
+          <button type="button" class="chip" data-birdie="20000">2만</button>
+        </div>
+        <div class="input-row">
+          <input type="number" id="birdieInput" class="num-input" min="0" step="1000" inputmode="numeric" aria-label="버디 축하금">
+          <span class="unit">원 / 버디</span>
+        </div>
+        <p class="rule-note" id="birdieNote"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="section-head">
+      <h2 class="section-title">스코어 입력</h2>
+      <span class="section-note">이름 눌러 수정</span>
+    </div>
+    <div class="players-list" id="playersList"></div>
+  </section>
+
+  <section class="card">
+    <div class="section-head">
+      <h2 class="section-title">최종 정산표</h2>
+      <span class="section-note">+ 받음 / − 보냄</span>
+    </div>
+    <p class="rule-active-note" id="ruleActiveNote" hidden></p>
+    <div class="summary-grid" id="summaryGrid"></div>
+
+    <div class="section-head" style="margin-top:4px;margin-bottom:8px;">
+      <h3 class="section-title" style="font-size:17px;">최소 송금 가이드</h3>
+      <span class="section-note">이대로만 보내면 끝</span>
+    </div>
+    <div class="transfer-list" id="transferList"></div>
+
+    <div class="copy-fallback show" id="copyFallback">
+      <p class="section-note" style="margin:0 0 6px;">아래 정산표를 길게 눌러 전체 선택 후 복사해 단톡방에 붙여 넣으세요.</p>
+      <textarea id="fallbackText" readonly></textarea>
+    </div>
+  </section>
+
+  <!-- ══════════ 푸터(수익화·문의 링크) ══════════
+       index.html 상단 스크립트 맨 앞의 SITE_CONFIG에 주소를 붙여넣으면
+       주소가 있는 카드만 자동으로 나타납니다. 비워 두면 이 영역은 보이지 않습니다. -->
+  <footer class="site-footer" id="siteFooter" hidden>
+    <div class="footer-card" id="publicCard" hidden>
+      <span class="footer-kicker">온라인 계산기 주소</span>
+      <a class="footer-link" id="publicLink" href="#" target="_blank" rel="noopener noreferrer"></a>
+    </div>
+    <div class="footer-card" id="coupangCard" hidden>
+      <a class="footer-btn" id="coupangLink" href="#" target="_blank" rel="noopener noreferrer sponsored"></a>
+      <p class="partner-notice" id="coupangNotice"></p>
+    </div>
+    <div class="footer-card" id="inquiryCard" hidden>
+      <a class="footer-btn ghost" id="inquiryLink" href="#" target="_blank" rel="noopener noreferrer"></a>
+    </div>
+  </footer>
+</div>
+
+<script>
+/* ============================================================
+   ▼▼ 배포 후 수정할 곳: SITE_CONFIG ▼▼
+   - publicUrl  : GitHub Pages 등에 올린 계산기 주소. 비워 두면 http/https로 열렸을 때
+                  현재 주소가 카톡 정산표 맨 아래에 자동으로 붙습니다(pickle://·file://에서는 생략).
+   - coupangUrl : 쿠팡 파트너스 링크. 비어 있으면 푸터에 표시하지 않습니다.
+   - inquiryUrl : 맞춤 제작 문의 링크(구글폼·카카오채널 등 https). 비어 있으면 푸터에 표시하지 않습니다.
+   아래 따옴표 안에 주소만 붙여넣으면 됩니다. 비워 둔 항목은 화면에 나타나지 않습니다.
+   ============================================================ */
+const SITE_CONFIG = {
+  publicUrl: "", // 예: "https://내아이디.github.io/golf-settlement/"
+  coupangUrl: "", // 예: "https://link.coupang.com/a/..."
+  coupangLabel: "오늘 진 사람이 쏘는 골프공/장갑 보기",
+  coupangNotice: "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.",
+  inquiryUrl: "", // 예: "https://forms.gle/..."
+  inquiryLabel: "우리 동호회·매장용 맞춤 계산기 제작 문의"
+};
+
+/* ===== PURE-CALC-START (계산·공유문구·푸터 판단: DOM 없이 동작, 테스트에서 그대로 추출) ===== */
+const DEFAULT_COUPANG_LABEL = "오늘 진 사람이 쏘는 골프공/장갑 보기";
+const DEFAULT_COUPANG_NOTICE = "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.";
+const DEFAULT_INQUIRY_LABEL = "우리 동호회·매장용 맞춤 계산기 제작 문의";
+
+function fmt(n) {
+  const r = Math.round(Number(n) || 0);
+  const sign = r < 0 ? "-" : "";
+  return sign + String(Math.abs(r)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+}
+
+function fmtSigned(n) {
+  const r = Math.round(Number(n) || 0);
+  if (r > 0) return "+" + fmt(r) + "원";
+  if (r < 0) return "−" + fmt(Math.abs(r)) + "원";
+  return "0원";
+}
+
+function playerName(st, i) {
+  return String((st.names && st.names[i]) || "").trim() || ("플레이어 " + (i + 1));
+}
+
+function computeSettlement(st) {
+  const n = st.count;
+  const activeScores = st.scores.slice(0, n);
+  const totalStrokes = activeScores.reduce((a, b) => a + b, 0);
+  const isDouble = !!st.isDouble;
+  const effectiveStake = st.stake * (isDouble ? 2 : 1);
+  const perHeadExpense = n > 0 ? Math.round(st.expense / n) : 0;
+
+  // 타수 내기: (상대들 타수 합 - 본인 타수 * (n - 1)) * 타당금액 = (totalStrokes - n * score_i) * 타당금액
+  // 배판 ON이면 타당금액을 2배로 적용. 항상 제로섬.
+  const betNet = activeScores.map((s) => (totalStrokes - n * s) * effectiveStake);
+
+  // 버디 축하금: P의 버디 1개마다 나머지 전원이 각각 birdieAmount를 P에게 지급
+  // => P의 손익 = (n * birdies[P] - totalBirdies) * birdieAmount (항상 제로섬)
+  const birdieEnabled = !!st.birdieEnabled;
+  const rawBirdies = Array.isArray(st.birdies) ? st.birdies.slice(0, n) : [];
+  const birdies = [];
+  for (let i = 0; i < n; i++) {
+    const b = parseInt(rawBirdies[i], 10);
+    birdies.push(Number.isFinite(b) && b > 0 ? Math.min(18, b) : 0);
+  }
+  const totalBirdies = birdies.reduce((a, b) => a + b, 0);
+  const birdieAmount = birdieEnabled ? Math.max(0, parseInt(st.birdieAmount, 10) || 0) : 0;
+  const birdieNet = birdies.map((b) => (birdieEnabled ? (n * b - totalBirdies) * birdieAmount : 0));
+
+  // 공동 경비 정산: 결제자가 총액 지출, 각자 perHeadExpense 부담
+  const expNet = activeScores.map((_, i) => (i === st.payer ? st.expense : 0) - perHeadExpense);
+  // 1/N 반올림 오차(1원 등)는 결제자에게 보정해서 합계 0 유지
+  const expSum = expNet.reduce((a, b) => a + b, 0);
+  if (expSum !== 0 && st.payer < n) {
+    expNet[st.payer] -= expSum;
+  }
+
+  const totalNet = betNet.map((b, i) => b + birdieNet[i] + expNet[i]);
+
+  // 최소 송금 계산 (그리디 매칭)
+  const debtors = [];
+  const creditors = [];
+  totalNet.forEach((val, i) => {
+    const name = playerName(st, i);
+    if (val < 0) debtors.push({ i, name, amt: -val });
+    if (val > 0) creditors.push({ i, name, amt: val });
+  });
+  debtors.sort((a, b) => b.amt - a.amt);
+  creditors.sort((a, b) => b.amt - a.amt);
+
+  const transfers = [];
+  let di = 0, ci = 0;
+  while (di < debtors.length && ci < creditors.length) {
+    const d = debtors[di];
+    const c = creditors[ci];
+    const send = Math.min(d.amt, c.amt);
+    if (send > 0) {
+      transfers.push({ from: d.name, to: c.name, amt: send, fromIdx: d.i, toIdx: c.i });
+    }
+    d.amt -= send;
+    c.amt -= send;
+    if (d.amt === 0) di++;
+    if (c.amt === 0) ci++;
+  }
+
+  return {
+    betNet,
+    birdieNet,
+    expNet,
+    totalNet,
+    perHeadExpense,
+    transfers,
+    isDouble,
+    effectiveStake,
+    birdieEnabled,
+    birdieAmount,
+    birdies,
+    totalBirdies
+  };
+}
+
+function cleanHttpUrl(raw) {
+  const s = String(raw || "").trim();
+  return /^https?:\/\/\S+$/i.test(s) ? s : "";
+}
+
+function cleanInquiryUrl(raw) {
+  const s = String(raw || "").trim();
+  return /^(https?:\/\/\S+|mailto:\S+)$/i.test(s) ? s : "";
+}
+
+function resolvePublicUrl(siteConfig, locationLike) {
+  const cfg = siteConfig || {};
+  const explicit = cleanHttpUrl(cfg.publicUrl);
+  if (explicit) return explicit;
+  const loc = locationLike || {};
+  const protocol = String(loc.protocol || "").toLowerCase();
+  if (protocol === "http:" || protocol === "https:") {
+    const href = String(loc.href || "");
+    if (/^https?:\/\/\S+/i.test(href)) return href.split("#")[0];
+  }
+  return "";
+}
+
+function getSitePlan(siteConfig) {
+  const cfg = siteConfig || {};
+  const publicUrl = cleanHttpUrl(cfg.publicUrl);
+  const coupangUrl = cleanHttpUrl(cfg.coupangUrl);
+  const inquiryUrl = cleanInquiryUrl(cfg.inquiryUrl);
+  const cards = {
+    public: {
+      show: !!publicUrl,
+      url: publicUrl,
+      kicker: "온라인 계산기 주소",
+      linkText: publicUrl
+    },
+    coupang: {
+      show: !!coupangUrl,
+      url: coupangUrl,
+      label: String(cfg.coupangLabel || "").trim() || DEFAULT_COUPANG_LABEL,
+      notice: String(cfg.coupangNotice || "").trim() || DEFAULT_COUPANG_NOTICE
+    },
+    inquiry: {
+      show: !!inquiryUrl,
+      url: inquiryUrl,
+      label: String(cfg.inquiryLabel || "").trim() || DEFAULT_INQUIRY_LABEL
+    }
+  };
+  return {
+    showFooter: cards.public.show || cards.coupang.show || cards.inquiry.show,
+    cards
+  };
+}
+
+function formatBirdieRuleNote(count, amount) {
+  const others = Math.max(0, count - 1);
+  return `버디 1개 = 나머지 ${others}명이 각 ${fmt(amount)}원 (버디 친 사람 +${fmt(others * amount)}원)`;
+}
+
+function formatDoubleRuleNote(stake, isDouble) {
+  const eff = stake * (isDouble ? 2 : 1);
+  return isDouble
+    ? `배판 2배 적용: 타당 ${fmt(stake)}원 → ${fmt(eff)}원/타`
+    : `꺼져 있으면 타당 ${fmt(stake)}원/타 그대로예요`;
+}
+
+function buildShareText(st, calc, siteConfig, locationLike) {
+  const n = st.count;
+  const stakePart = calc.isDouble
+    ? `타당 ${fmt(st.stake)}원 × 배판 2배 = ${fmt(calc.effectiveStake)}원/타`
+    : `타당 ${fmt(st.stake)}원`;
+  const lines = [`[라운딩 정산표] ${n}명 · ${stakePart}`];
+
+  if (calc.birdieEnabled && calc.totalBirdies > 0) {
+    const parts = [];
+    for (let i = 0; i < n; i++) {
+      if (calc.birdies[i] > 0) parts.push(`${playerName(st, i)} ${calc.birdies[i]}개`);
+    }
+    lines.push(`버디 축하금: 1개당 ${fmt(calc.birdieAmount)}원 (${parts.join(", ")})`);
+  }
+
+  if (st.expense > 0) {
+    const payerName = playerName(st, st.payer);
+    lines.push(`공동경비 ${fmt(st.expense)}원 (${payerName} 결제 / 1인 ${fmt(calc.perHeadExpense)}원)`);
+  }
+
+  lines.push("----------------");
+  const showBreakdown = calc.isDouble || (calc.birdieEnabled && calc.totalBirdies > 0);
+  for (let i = 0; i < n; i++) {
+    const name = playerName(st, i);
+    let line = `${name}: ${st.scores[i]}타 | 최종 ${fmtSigned(calc.totalNet[i])}`;
+    if (showBreakdown) {
+      const parts = [`타수 ${fmtSigned(calc.betNet[i])}`];
+      if (calc.birdieEnabled) parts.push(`버디 ${fmtSigned(calc.birdieNet[i])}`);
+      if (st.expense > 0) parts.push(`경비 ${fmtSigned(calc.expNet[i])}`);
+      line += ` (${parts.join(" · ")})`;
+    }
+    lines.push(line);
+  }
+  lines.push("----------------");
+  if (calc.transfers.length === 0) {
+    lines.push("주고받을 금액이 없습니다.");
+  } else {
+    lines.push("송금 안내:");
+    calc.transfers.forEach((t) => {
+      lines.push(`- ${t.from} → ${t.to}: ${fmt(t.amt)}원`);
+    });
+  }
+
+  const publicUrl = resolvePublicUrl(siteConfig, locationLike);
+  if (publicUrl) {
+    lines.push("----------------");
+    lines.push(`계산기: ${publicUrl}`);
+  }
+  return lines.join("\n");
+}
+/* ===== PURE-CALC-END ===== */
+
+(function () {
+  const DEFAULTS = {
+    count: 4,
+    stake: 2000,
+    expense: 120000,
+    payer: 0,
+    names: ["나", "친구 A", "친구 B", "친구 C"],
+    scores: [88, 92, 95, 85],
+    isDouble: false,
+    birdieEnabled: false,
+    birdieAmount: 10000,
+    birdies: [0, 0, 0, 0]
+  };
+
+  function getStored(key, fallback) {
+    try {
+      const v = localStorage.getItem(key);
+      if (v === null) return fallback;
+      return v;
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  function setStored(key, val) {
+    try {
+      localStorage.setItem(key, String(val));
+    } catch (e) {}
+  }
+
+  function loadInt(key, fallback) {
+    const raw = getStored(key, null);
+    if (raw === null) return fallback;
+    const n = parseInt(raw, 10);
+    return Number.isFinite(n) ? n : fallback;
+  }
+
+  function loadBool(key, fallback) {
+    const raw = getStored(key, null);
+    if (raw === null) return fallback;
+    return raw === "1" || raw === "true" || raw === "on";
+  }
+
+  function readState() {
+    const count = Math.min(4, Math.max(2, loadInt("golf_count", DEFAULTS.count)));
+    const stake = Math.max(0, loadInt("golf_stake", DEFAULTS.stake));
+    const expense = Math.max(0, loadInt("golf_expense", DEFAULTS.expense));
+    const payer = Math.min(count - 1, Math.max(0, loadInt("golf_payer", DEFAULTS.payer)));
+    const names = DEFAULTS.names.map((d, i) => getStored("golf_name_" + i, d));
+    const scores = DEFAULTS.scores.map((d, i) => Math.max(18, Math.min(200, loadInt("golf_score_" + i, d))));
+    const isDouble = loadBool("golf_double", DEFAULTS.isDouble);
+    const birdieEnabled = loadBool("golf_birdie_enabled", DEFAULTS.birdieEnabled);
+    const birdieAmount = Math.max(0, loadInt("golf_birdie_amount", DEFAULTS.birdieAmount));
+    const birdies = DEFAULTS.birdies.map((d, i) => Math.max(0, Math.min(18, loadInt("golf_birdie_" + i, d))));
+    return { count, stake, expense, payer, names, scores, isDouble, birdieEnabled, birdieAmount, birdies };
+  }
+
+  let state = readState();
+  let lastSummaryText = "";
+
+  function renderChips() {
+    document.querySelectorAll("#countChips .chip").forEach((btn) => {
+      btn.classList.toggle("active", parseInt(btn.dataset.count, 10) === state.count);
+    });
+    document.querySelectorAll("#stakeChips .chip").forEach((btn) => {
+      btn.classList.toggle("active", parseInt(btn.dataset.stake, 10) === state.stake);
+    });
+    document.querySelectorAll("#birdieChips .chip").forEach((btn) => {
+      btn.classList.toggle("active", parseInt(btn.dataset.birdie, 10) === state.birdieAmount);
+    });
+  }
+
+  function renderExtra() {
+    document.getElementById("doubleToggle").checked = state.isDouble;
+    document.getElementById("birdieToggle").checked = state.birdieEnabled;
+    document.getElementById("birdieControls").hidden = !state.birdieEnabled;
+
+    const doubleNote = document.getElementById("doubleNote");
+    doubleNote.textContent = formatDoubleRuleNote(state.stake, state.isDouble);
+    doubleNote.classList.toggle("on", state.isDouble);
+
+    const birdieNote = document.getElementById("birdieNote");
+    birdieNote.textContent = formatBirdieRuleNote(state.count, state.birdieAmount);
+
+    const parts = [];
+    if (state.isDouble) parts.push("배판 2배");
+    if (state.birdieEnabled) parts.push("버디 " + fmt(state.birdieAmount) + "원/개");
+    const status = document.getElementById("extraStatus");
+    status.textContent = parts.length ? parts.join(" · ") : "꺼짐";
+    status.classList.toggle("on", parts.length > 0);
+
+    const stakeRuleNote = document.getElementById("stakeRuleNote");
+    stakeRuleNote.textContent = state.isDouble
+      ? `배판 2배 → ${fmt(state.stake * 2)}원/타`
+      : "스트로크 타수 차";
+    stakeRuleNote.classList.toggle("on", state.isDouble);
+  }
+
+  function renderPayerOptions() {
+    const sel = document.getElementById("payerSelect");
+    const prev = state.payer;
+    sel.innerHTML = "";
+    for (let i = 0; i < state.count; i++) {
+      const opt = document.createElement("option");
+      opt.value = String(i);
+      opt.textContent = (state.names[i] || "").trim() || ("플레이어 " + (i + 1));
+      sel.appendChild(opt);
+    }
+    sel.value = String(Math.min(state.count - 1, Math.max(0, prev)));
+  }
+
+  function renderPlayers() {
+    const list = document.getElementById("playersList");
+    list.innerHTML = "";
+    for (let i = 0; i < state.count; i++) {
+      const row = document.createElement("div");
+      row.className = "player-row";
+      row.dataset.idx = String(i);
+
+      const nameInput = document.createElement("input");
+      nameInput.type = "text";
+      nameInput.className = "player-name";
+      nameInput.value = state.names[i];
+      nameInput.placeholder = "플레이어 " + (i + 1);
+      nameInput.maxLength = 12;
+      nameInput.setAttribute("aria-label", `플레이어 ${i + 1} 이름`);
+      nameInput.addEventListener("input", () => {
+        state.names[i] = nameInput.value;
+        setStored("golf_name_" + i, state.names[i]);
+        renderPayerOptions();
+        renderResults();
+      });
+
+      const stepper = document.createElement("div");
+      stepper.className = "stepper";
+
+      const minusBtn = document.createElement("button");
+      minusBtn.type = "button";
+      minusBtn.className = "step-btn";
+      minusBtn.textContent = "−";
+      minusBtn.setAttribute("aria-label", `${state.names[i]} 타수 빼기`);
+      minusBtn.addEventListener("click", () => {
+        state.scores[i] = Math.max(18, state.scores[i] - 1);
+        setStored("golf_score_" + i, state.scores[i]);
+        scoreInput.value = String(state.scores[i]);
+        renderResults();
+      });
+
+      const scoreInput = document.createElement("input");
+      scoreInput.type = "number";
+      scoreInput.className = "score-val";
+      scoreInput.min = "18";
+      scoreInput.max = "200";
+      scoreInput.inputMode = "numeric";
+      scoreInput.value = String(state.scores[i]);
+      scoreInput.setAttribute("aria-label", `${state.names[i]} 타수`);
+      scoreInput.addEventListener("input", () => {
+        const val = parseInt(scoreInput.value, 10);
+        if (Number.isFinite(val)) {
+          state.scores[i] = Math.max(18, Math.min(200, val));
+          setStored("golf_score_" + i, state.scores[i]);
+          renderResults();
+        }
+      });
+
+      const plusBtn = document.createElement("button");
+      plusBtn.type = "button";
+      plusBtn.className = "step-btn";
+      plusBtn.textContent = "+";
+      plusBtn.setAttribute("aria-label", `${state.names[i]} 타수 더하기`);
+      plusBtn.addEventListener("click", () => {
+        state.scores[i] = Math.min(200, state.scores[i] + 1);
+        setStored("golf_score_" + i, state.scores[i]);
+        scoreInput.value = String(state.scores[i]);
+        renderResults();
+      });
+
+      stepper.appendChild(minusBtn);
+      stepper.appendChild(scoreInput);
+      stepper.appendChild(plusBtn);
+
+      row.appendChild(nameInput);
+      row.appendChild(stepper);
+
+      if (state.birdieEnabled) {
+        const bRow = document.createElement("div");
+        bRow.className = "birdie-row";
+
+        const bLabel = document.createElement("span");
+        bLabel.className = "birdie-label";
+        bLabel.textContent = "버디 수";
+
+        const bStepper = document.createElement("div");
+        bStepper.className = "stepper";
+
+        let bInput;
+        const bMinus = document.createElement("button");
+        bMinus.type = "button";
+        bMinus.className = "step-btn";
+        bMinus.textContent = "−";
+        bMinus.setAttribute("aria-label", `${state.names[i]} 버디 수 빼기`);
+        bMinus.addEventListener("click", () => {
+          state.birdies[i] = Math.max(0, state.birdies[i] - 1);
+          setStored("golf_birdie_" + i, state.birdies[i]);
+          bInput.value = String(state.birdies[i]);
+          renderResults();
+        });
+
+        bInput = document.createElement("input");
+        bInput.type = "number";
+        bInput.className = "score-val";
+        bInput.min = "0";
+        bInput.max = "18";
+        bInput.inputMode = "numeric";
+        bInput.value = String(state.birdies[i]);
+        bInput.setAttribute("aria-label", `${state.names[i]} 버디 수`);
+        bInput.addEventListener("input", () => {
+          const val = parseInt(bInput.value, 10);
+          if (Number.isFinite(val)) {
+            state.birdies[i] = Math.max(0, Math.min(18, val));
+            setStored("golf_birdie_" + i, state.birdies[i]);
+            renderResults();
+          }
+        });
+
+        const bPlus = document.createElement("button");
+        bPlus.type = "button";
+        bPlus.className = "step-btn";
+        bPlus.textContent = "+";
+        bPlus.setAttribute("aria-label", `${state.names[i]} 버디 수 더하기`);
+        bPlus.addEventListener("click", () => {
+          state.birdies[i] = Math.min(18, state.birdies[i] + 1);
+          setStored("golf_birdie_" + i, state.birdies[i]);
+          bInput.value = String(state.birdies[i]);
+          renderResults();
+        });
+
+        bStepper.appendChild(bMinus);
+        bStepper.appendChild(bInput);
+        bStepper.appendChild(bPlus);
+        bRow.appendChild(bLabel);
+        bRow.appendChild(bStepper);
+        row.appendChild(bRow);
+      }
+
+      const meta = document.createElement("div");
+      meta.className = "player-meta";
+      meta.id = "player-meta-" + i;
+      row.appendChild(meta);
+      list.appendChild(row);
+    }
+  }
+
+  function renderResults() {
+    const calc = computeSettlement(state);
+    lastSummaryText = buildShareText(state, calc, SITE_CONFIG, window.location);
+
+    const perHeadEl = document.getElementById("perHeadNote");
+    if (state.expense > 0) {
+      perHeadEl.textContent = `1인당 ${fmt(calc.perHeadExpense)}원 부담 기준`;
+    } else {
+      perHeadEl.textContent = "경비 없으면 0원으로 두면 타수 내기만 계산돼요";
+    }
+
+    // 각 플레이어 하단 내기·버디 손익 표시
+    for (let i = 0; i < state.count; i++) {
+      const meta = document.getElementById("player-meta-" + i);
+      if (!meta) continue;
+      meta.innerHTML = "";
+
+      const bet = calc.betNet[i];
+      const betCls = bet > 0 ? "win" : bet < 0 ? "lose" : "even";
+      const betLabel = bet > 0 ? "타수 내기 승" : bet < 0 ? "타수 내기 패" : "타수 본전";
+      const line1 = document.createElement("span");
+      line1.className = "meta-line";
+      const l1Text = document.createElement("span");
+      l1Text.textContent = betLabel + (calc.isDouble ? " (배판 2배 반영)" : "");
+      const l1Badge = document.createElement("span");
+      l1Badge.className = "badge " + betCls;
+      l1Badge.textContent = fmtSigned(bet);
+      line1.appendChild(l1Text);
+      line1.appendChild(l1Badge);
+      meta.appendChild(line1);
+
+      if (calc.birdieEnabled) {
+        const b = calc.birdieNet[i];
+        const bCls = b > 0 ? "win" : b < 0 ? "lose" : "even";
+        const line2 = document.createElement("span");
+        line2.className = "meta-line";
+        const l2Text = document.createElement("span");
+        l2Text.textContent = `버디 ${calc.birdies[i]}개`;
+        const l2Badge = document.createElement("span");
+        l2Badge.className = "badge " + bCls;
+        l2Badge.textContent = fmtSigned(b);
+        line2.appendChild(l2Text);
+        line2.appendChild(l2Badge);
+        meta.appendChild(line2);
+      }
+    }
+
+    // 적용 중인 추가 룰 안내
+    const ruleNote = document.getElementById("ruleActiveNote");
+    const activeParts = [];
+    if (calc.isDouble) activeParts.push(`배판 2배 (타당 ${fmt(calc.effectiveStake)}원/타)`);
+    if (calc.birdieEnabled) {
+      activeParts.push(
+        `버디 축하금 1개당 ${fmt(calc.birdieAmount)}원` +
+        (calc.totalBirdies > 0 ? ` · 버디 ${calc.totalBirdies}개` : "")
+      );
+    }
+    if (activeParts.length) {
+      ruleNote.hidden = false;
+      ruleNote.textContent = "적용 중: " + activeParts.join(" · ");
+    } else {
+      ruleNote.hidden = true;
+      ruleNote.textContent = "";
+    }
+
+    // 최종 요약 카드 (타수 내기 / 버디 축하금 / 공동경비 → 최종)
+    const summaryGrid = document.getElementById("summaryGrid");
+    summaryGrid.innerHTML = "";
+    for (let i = 0; i < state.count; i++) {
+      const box = document.createElement("div");
+      box.className = "sum-box";
+      const name = playerName(state, i);
+      const val = calc.totalNet[i];
+      const cls = val > 0 ? "win" : val < 0 ? "lose" : "even";
+
+      const nameDiv = document.createElement("div");
+      nameDiv.className = "sum-name";
+      nameDiv.textContent = name;
+
+      const scDiv = document.createElement("div");
+      scDiv.className = "sum-score";
+      scDiv.textContent = state.scores[i] + "타";
+
+      const breakDiv = document.createElement("div");
+      breakDiv.className = "sum-break";
+
+      const rows = [{ label: "타수 내기", val: calc.betNet[i] }];
+      if (calc.birdieEnabled) rows.push({ label: "버디 축하금", val: calc.birdieNet[i] });
+      if (state.expense > 0) rows.push({ label: "공동경비", val: calc.expNet[i] });
+
+      rows.forEach((r) => {
+        const rowDiv = document.createElement("div");
+        rowDiv.className = "sum-break-row" + (r.val > 0 ? " plus" : r.val < 0 ? " minus" : "");
+        const l = document.createElement("span");
+        l.textContent = r.label;
+        const v = document.createElement("span");
+        v.textContent = fmtSigned(r.val);
+        rowDiv.appendChild(l);
+        rowDiv.appendChild(v);
+        breakDiv.appendChild(rowDiv);
+      });
+
+      const mDiv = document.createElement("div");
+      mDiv.className = "sum-money sum-final " + cls;
+      mDiv.textContent = fmtSigned(val);
+
+      box.appendChild(nameDiv);
+      box.appendChild(scDiv);
+      box.appendChild(breakDiv);
+      box.appendChild(mDiv);
+      summaryGrid.appendChild(box);
+    }
+
+    // 최소 송금 가이드
+    const tList = document.getElementById("transferList");
+    tList.innerHTML = "";
+    if (calc.transfers.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "empty-note";
+      empty.textContent = "정산할 차액이 없어요! 깔끔하게 본전입니다.";
+      tList.appendChild(empty);
+    } else {
+      calc.transfers.forEach((t) => {
+        const item = document.createElement("div");
+        item.className = "transfer-item";
+
+        const label = document.createElement("span");
+        label.textContent = `${t.from} → ${t.to}`;
+
+        const amt = document.createElement("span");
+        amt.className = "transfer-amt";
+        amt.textContent = `${fmt(t.amt)}원`;
+
+        item.appendChild(label);
+        item.appendChild(amt);
+        tList.appendChild(item);
+      });
+    }
+
+    const fb = document.getElementById("fallbackText");
+    if (fb) fb.value = lastSummaryText;
+  }
+
+  function renderFooter() {
+    const plan = getSitePlan(SITE_CONFIG);
+    const footer = document.getElementById("siteFooter");
+    const publicCard = document.getElementById("publicCard");
+    const coupangCard = document.getElementById("coupangCard");
+    const inquiryCard = document.getElementById("inquiryCard");
+
+    footer.hidden = !plan.showFooter;
+
+    publicCard.hidden = !plan.cards.public.show;
+    if (plan.cards.public.show) {
+      const a = document.getElementById("publicLink");
+      a.href = plan.cards.public.url;
+      a.textContent = plan.cards.public.linkText;
+    }
+
+    coupangCard.hidden = !plan.cards.coupang.show;
+    if (plan.cards.coupang.show) {
+      const a = document.getElementById("coupangLink");
+      a.href = plan.cards.coupang.url;
+      a.textContent = plan.cards.coupang.label;
+      document.getElementById("coupangNotice").textContent = plan.cards.coupang.notice;
+    }
+
+    inquiryCard.hidden = !plan.cards.inquiry.show;
+    if (plan.cards.inquiry.show) {
+      const a = document.getElementById("inquiryLink");
+      a.href = plan.cards.inquiry.url;
+      a.textContent = plan.cards.inquiry.label;
+      a.target = /^https?:/i.test(plan.cards.inquiry.url) ? "_blank" : "_self";
+    }
+  }
+
+  function setExtraOpen(open) {
+    const body = document.getElementById("extraBody");
+    const btn = document.getElementById("extraToggle");
+    const card = document.getElementById("extraCard");
+    body.hidden = !open;
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+    card.classList.toggle("open", open);
+  }
+
+  // 이벤트 바인딩
+  document.querySelectorAll("#countChips .chip").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.count = parseInt(btn.dataset.count, 10);
+      if (state.payer >= state.count) {
+        state.payer = state.count - 1;
+        setStored("golf_payer", state.payer);
+      }
+      setStored("golf_count", state.count);
+      renderChips();
+      renderExtra();
+      renderPayerOptions();
+      renderPlayers();
+      renderResults();
+    });
+  });
+
+  document.querySelectorAll("#stakeChips .chip").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.stake = parseInt(btn.dataset.stake, 10);
+      setStored("golf_stake", state.stake);
+      document.getElementById("stakeInput").value = String(state.stake);
+      renderChips();
+      renderExtra();
+      renderResults();
+    });
+  });
+
+  document.getElementById("stakeInput").addEventListener("input", (e) => {
+    const val = parseInt(e.target.value, 10);
+    state.stake = Number.isFinite(val) && val >= 0 ? val : 0;
+    setStored("golf_stake", state.stake);
+    renderChips();
+    renderExtra();
+    renderResults();
+  });
+
+  document.getElementById("expenseInput").addEventListener("input", (e) => {
+    const val = parseInt(e.target.value, 10);
+    state.expense = Number.isFinite(val) && val >= 0 ? val : 0;
+    setStored("golf_expense", state.expense);
+    renderResults();
+  });
+
+  document.getElementById("payerSelect").addEventListener("change", (e) => {
+    state.payer = parseInt(e.target.value, 10) || 0;
+    setStored("golf_payer", state.payer);
+    renderResults();
+  });
+
+  document.getElementById("extraToggle").addEventListener("click", () => {
+    setExtraOpen(document.getElementById("extraBody").hidden);
+  });
+
+  document.getElementById("doubleToggle").addEventListener("change", (e) => {
+    state.isDouble = e.target.checked;
+    setStored("golf_double", state.isDouble ? "1" : "0");
+    renderExtra();
+    renderResults();
+  });
+
+  document.getElementById("birdieToggle").addEventListener("change", (e) => {
+    state.birdieEnabled = e.target.checked;
+    setStored("golf_birdie_enabled", state.birdieEnabled ? "1" : "0");
+    renderExtra();
+    renderPlayers();
+    renderResults();
+  });
+
+  document.querySelectorAll("#birdieChips .chip").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.birdieAmount = parseInt(btn.dataset.birdie, 10);
+      setStored("golf_birdie_amount", state.birdieAmount);
+      document.getElementById("birdieInput").value = String(state.birdieAmount);
+      renderChips();
+      renderExtra();
+      renderResults();
+    });
+  });
+
+  document.getElementById("birdieInput").addEventListener("input", (e) => {
+    const val = parseInt(e.target.value, 10);
+    state.birdieAmount = Number.isFinite(val) && val >= 0 ? val : 0;
+    setStored("golf_birdie_amount", state.birdieAmount);
+    renderChips();
+    renderExtra();
+    renderResults();
+  });
+
+  document.getElementById("resetToggle").addEventListener("click", () => {
+    document.getElementById("confirmBar").classList.toggle("show");
+  });
+  document.getElementById("cancelReset").addEventListener("click", () => {
+    document.getElementById("confirmBar").classList.remove("show");
+  });
+  document.getElementById("doReset").addEventListener("click", () => {
+    state = {
+      count: DEFAULTS.count,
+      stake: DEFAULTS.stake,
+      expense: DEFAULTS.expense,
+      payer: DEFAULTS.payer,
+      names: [...DEFAULTS.names],
+      scores: [...DEFAULTS.scores],
+      isDouble: DEFAULTS.isDouble,
+      birdieEnabled: DEFAULTS.birdieEnabled,
+      birdieAmount: DEFAULTS.birdieAmount,
+      birdies: [...DEFAULTS.birdies]
+    };
+    setStored("golf_count", state.count);
+    setStored("golf_stake", state.stake);
+    setStored("golf_expense", state.expense);
+    setStored("golf_payer", state.payer);
+    state.names.forEach((n, i) => setStored("golf_name_" + i, n));
+    state.scores.forEach((s, i) => setStored("golf_score_" + i, s));
+    setStored("golf_double", "0");
+    setStored("golf_birdie_enabled", "0");
+    setStored("golf_birdie_amount", state.birdieAmount);
+    state.birdies.forEach((b, i) => setStored("golf_birdie_" + i, b));
+    document.getElementById("stakeInput").value = String(state.stake);
+    document.getElementById("expenseInput").value = String(state.expense);
+    document.getElementById("birdieInput").value = String(state.birdieAmount);
+    document.getElementById("confirmBar").classList.remove("show");
+    renderChips();
+    renderExtra();
+    renderPayerOptions();
+    renderPlayers();
+    renderResults();
+    setExtraOpen(false);
+  });
+
+  document.getElementById("fallbackText").addEventListener("focus", (e) => {
+    try {
+      e.target.select();
+      e.target.setSelectionRange(0, e.target.value.length);
+    } catch (err) {}
+  });
+
+  // 초기 화면 그리기 (localStorage에 덮어쓰지 않음)
+  document.getElementById("stakeInput").value = String(state.stake);
+  document.getElementById("expenseInput").value = String(state.expense);
+  document.getElementById("birdieInput").value = String(state.birdieAmount);
+  renderChips();
+  renderExtra();
+  renderPayerOptions();
+  renderPlayers();
+  renderResults();
+  renderFooter();
+  setExtraOpen(state.isDouble || state.birdieEnabled);
+})();
+</script>
+</body>
+</html>
