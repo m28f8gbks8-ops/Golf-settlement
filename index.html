@@ -6,6 +6,12 @@
 <title>라운딩 내기·정산 계산기</title>
 <meta name="description" content="골프 라운딩 후 타수 내기(배판 2배)·버디 축하금·공동경비 1/N을 한 번에 정산하는 무료 계산기. 최소 송금 가이드와 카톡 붙여넣기용 정산표를 바로 만들어 줍니다.">
 <meta name="theme-color" content="#14422c">
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="골프정산">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9B%B3%3C/text%3E%3C/svg%3E">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="라운딩 내기·정산 계산기">
@@ -89,6 +95,13 @@ body {
   background-image:
     radial-gradient(circle at 18% 0%, rgba(255, 248, 220, 0.08), transparent 42%),
     radial-gradient(circle at 88% 100%, rgba(223, 184, 98, 0.10), transparent 45%);
+}
+
+/* 홈 화면 앱(PWA)으로 열렸을 때만: black-translucent 상태 표시줄 아래로 내용이 겹치지 않게 */
+@media (display-mode: standalone) {
+  body {
+    padding-top: calc(18px + env(safe-area-inset-top));
+  }
 }
 
 .wrap {
@@ -1807,6 +1820,22 @@ function buildShareText(st, calc, siteConfig, locationLike) {
   renderResults();
   renderFooter();
   setExtraOpen(state.isDouble || state.birdieEnabled);
+})();
+</script>
+<script>
+/* 홈 화면 앱(PWA): https·http에서만 서비스 워커 등록.
+   pickle:// · about: · file:// 같은 환경(Pickle 미니앱 샌드박스 등)에서는 아무 것도 하지 않고 조용히 건너뜁니다. */
+(function () {
+  try {
+    if (!("serviceWorker" in navigator)) return;
+    var proto = (window.location && window.location.protocol) || "";
+    if (proto !== "https:" && proto !== "http:") return;
+    window.addEventListener("load", function () {
+      try {
+        navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(function () {});
+      } catch (err) {}
+    });
+  } catch (err) {}
 })();
 </script>
 </body>
