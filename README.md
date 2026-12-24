@@ -61,4 +61,4 @@ GitHub Pages 주소(`https://m28f8gbks8-ops.github.io/Golf-settlement/`)를 휴�
 python3 tests/sanity_test.py
 ```
 
-아이콘을 다시 만들려면 `work/pwa-build/gen_icons.py`(Pillow·numpy)를 실행합니다.
+아이콘은 4배 슈퍼샘플링으로 그린 뒤 LANCZOS로 줄인 PNG(192·512·180)이며, iOS 검은 테두리를 막기 위해 알파 채널 없는 RGB로 저장했습니다.
