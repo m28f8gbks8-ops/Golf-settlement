@@ -844,6 +844,454 @@ body {
   color: var(--muted);
   line-height: 1.5;
 }
+
+/* ── 모드 탭 (홀별 정산 / 전체 홀 정산) ── */
+.mode-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 16px;
+  background: rgba(251, 249, 242, 0.12);
+  border: 1px solid rgba(251, 249, 242, 0.28);
+}
+.mode-tab {
+  appearance: none;
+  flex: 1 1 0;
+  min-height: 46px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: #fbf9f2;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.08s ease;
+}
+.mode-tab:active { transform: scale(0.98); }
+.mode-tab.active {
+  background: #fbf9f2;
+  color: #14422c;
+  box-shadow: 0 3px 10px rgba(5, 22, 14, 0.25);
+}
+
+/* ── 스페셜 이벤트 (니어니스트 · 롱기스트) ── */
+.special-row {
+  background: var(--card-sub);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px;
+  margin-bottom: 10px;
+}
+.special-row-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.type-chips { display: flex; gap: 6px; }
+.type-chip {
+  appearance: none;
+  border: 1.5px solid var(--line);
+  background: var(--card);
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.type-chip.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+.special-del {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 16px;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.special-amt-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.special-amt-label { font-size: 13px; font-weight: 700; color: var(--muted); }
+.special-amt-input {
+  width: 92px;
+  min-height: 38px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  border: 1.5px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  font-family: "JetBrains Mono", "Pretendard", monospace;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: right;
+  outline: none;
+}
+.special-amt-input:focus { border-color: var(--gold); }
+.chip.sm { min-height: 36px; padding: 0 10px; font-size: 12.5px; border-radius: 10px; }
+.winner-row { margin-bottom: 4px; }
+.special-summary { margin: 4px 0 0; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+.special-summary.on { color: var(--win); font-weight: 700; }
+.add-event-btn {
+  appearance: none;
+  width: 100%;
+  min-height: 44px;
+  border: 1.5px dashed var(--line);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 2px;
+}
+.special-amount-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.special-amount-box {
+  background: var(--card-sub);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 10px;
+  min-width: 0;
+}
+.special-amount-box .field-label { margin-bottom: 6px; }
+.special-amount-box .chip-row { gap: 5px; margin-bottom: 8px; }
+
+/* ── 홀별 정산 ── */
+.hole-count-toggle {
+  display: flex;
+  gap: 3px;
+  background: var(--card-sub);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 3px;
+  flex-shrink: 0;
+}
+.hole-count-toggle button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.hole-count-toggle button.active { background: var(--accent); color: var(--accent-ink); }
+
+.hole-nav { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.hole-nav-btn {
+  appearance: none;
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  border: 1.5px solid var(--line);
+  background: var(--card-sub);
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.hole-nav-btn:active { transform: scale(0.94); background: var(--gold-soft); }
+.hole-nav-btn:disabled { opacity: 0.35; cursor: default; }
+.hole-nav-center { flex: 1 1 auto; min-width: 0; text-align: center; }
+.hole-nav-title {
+  font-family: "Do Hyeon", "Pretendard", sans-serif;
+  font-size: 24px;
+  line-height: 1.15;
+  color: var(--ink);
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px;
+}
+.hole-par-badge {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--gold);
+  background: var(--gold-soft);
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+.hole-par-chips { display: flex; justify-content: center; gap: 6px; margin-top: 6px; }
+
+.hole-strip {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 5px;
+  margin-bottom: 12px;
+}
+.hole-pill {
+  appearance: none;
+  position: relative;
+  min-height: 40px;
+  border-radius: 10px;
+  border: 1.5px solid var(--line);
+  background: var(--card-sub);
+  color: var(--ink);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0 0 6px;
+}
+.hole-pill.active { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.hole-pill .hp-dot {
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+.hole-pill.active .hp-dot { background: var(--accent-ink); }
+.hole-pill.is-double { border-color: var(--gold); }
+.hole-pill.is-special { border-color: var(--win); }
+
+.hole-player-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+.hole-player-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px 8px 12px;
+  background: var(--card-sub);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.hp-name-wrap { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.hp-name {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.score-tag {
+  display: inline-block;
+  align-self: flex-start;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  color: var(--muted);
+  background: var(--card);
+  border: 1px solid var(--line);
+  white-space: nowrap;
+}
+.score-tag.win { color: var(--win); background: var(--win-bg); border-color: transparent; }
+.score-tag.lose { color: var(--lose); background: var(--lose-bg); border-color: transparent; }
+.score-tag.bogey { color: var(--gold); background: var(--gold-soft); border-color: transparent; }
+
+.hole-options { margin-bottom: 10px; }
+.opt-toggle {
+  appearance: none;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 52px;
+  padding: 8px 14px;
+  border-radius: 14px;
+  border: 1.5px solid var(--line);
+  background: var(--card-sub);
+  color: var(--ink);
+  font-family: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+.opt-toggle .ot-title { font-size: 14.5px; font-weight: 700; }
+.opt-toggle .ot-desc { font-size: 12px; color: var(--muted); }
+.opt-toggle .ot-state {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.opt-toggle.on { background: var(--gold-soft); border-color: var(--gold); }
+.opt-toggle.on .ot-state { background: var(--gold); border-color: var(--gold); color: #fff; }
+
+.hole-special-block {
+  background: var(--card-sub);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 10px 12px;
+}
+.hole-special-row { display: flex; flex-direction: column; gap: 5px; }
+.hole-special-row + .hole-special-row { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); }
+.hole-special-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.hole-special-hint {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--gold);
+  background: var(--gold-soft);
+  padding: 1px 6px;
+  border-radius: 999px;
+}
+.hole-special-row .chip-row { margin-bottom: 0; gap: 5px; }
+
+.hole-result {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--win-bg);
+  border: 1px solid var(--line);
+}
+.hole-result-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+.hole-result-title {
+  font-family: "Do Hyeon", "Pretendard", sans-serif;
+  font-size: 18px;
+  color: var(--ink);
+}
+.hole-winner-line { font-size: 14px; font-weight: 700; color: var(--ink); margin-bottom: 8px; line-height: 1.5; }
+.hole-extras { font-size: 12.5px; font-weight: 700; color: var(--win); margin-bottom: 8px; line-height: 1.45; }
+.badge.gold { color: var(--gold); background: var(--gold-soft); }
+.delta-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+@media (min-width: 520px) { .delta-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.delta-box {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 7px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.delta-name { font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.delta-amt { font-family: "JetBrains Mono", "Pretendard", monospace; font-size: 14px; font-weight: 700; white-space: nowrap; }
+.delta-amt.win { color: var(--win); }
+.delta-amt.lose { color: var(--lose); }
+.delta-amt.even { color: var(--muted); }
+
+.hole-pay-box { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); }
+.hole-pay-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 6px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.hole-pay-title span { font-size: 11.5px; font-weight: 600; color: var(--muted); }
+.hole-pay-list { display: flex; flex-direction: column; gap: 6px; }
+.hole-pay-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: var(--gold-soft);
+  border: 1px solid var(--line);
+  font-size: 14px;
+  font-weight: 700;
+}
+.hole-pay-item .pay-amt {
+  font-family: "JetBrains Mono", "Pretendard", monospace;
+  color: var(--accent);
+  white-space: nowrap;
+}
+@media (prefers-color-scheme: dark) {
+  .hole-pay-item .pay-amt { color: var(--gold); }
+}
+.hole-pay-empty {
+  font-size: 13px;
+  color: var(--muted);
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--card);
+  border: 1px dashed var(--line);
+  text-align: center;
+}
+
+.hole-running { margin-top: 12px; }
+.hole-running-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.hole-running-title span { font-size: 12px; font-weight: 600; color: var(--muted); }
+.hole-running .summary-grid { margin-bottom: 0; }
+
+/* ── 스코어카드 (홀별 결과 요약) ── */
+.scorecard-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.scorecard { width: 100%; border-collapse: collapse; font-family: "JetBrains Mono", "Pretendard", monospace; font-size: 13px; }
+.scorecard th {
+  font-family: "Pretendard", sans-serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted);
+  padding: 4px 2px 6px;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 64px;
+}
+.scorecard td { padding: 7px 2px; text-align: center; border-top: 1px dashed var(--line); color: var(--ink); }
+.scorecard tr.sc-row { cursor: pointer; }
+.scorecard tr.sc-row.current { background: var(--gold-soft); }
+.scorecard tr.sc-row.current td { font-weight: 700; }
+.scorecard td.sc-hole { font-weight: 700; color: var(--muted); }
+.scorecard td.sc-par { color: var(--muted); font-size: 12px; }
+.scorecard td.sc-cell.under { color: var(--win); font-weight: 700; }
+.scorecard td.sc-cell.over { color: var(--muted); }
+.scorecard td.sc-marks { font-size: 11px; white-space: nowrap; color: var(--gold); }
+.scorecard tr.sc-total td { border-top: 2px solid var(--line); font-weight: 700; color: var(--ink); padding-top: 8px; }
+
+/* 공유 미리보기 textarea: 정산표가 한눈에 더 많이 보이도록 */
+.copy-fallback textarea { min-height: 260px; line-height: 1.55; }
+
 </style>
 </head>
 <body>
@@ -856,8 +1304,13 @@ body {
     <button type="button" class="reset-btn" id="resetToggle">초기화</button>
   </header>
 
+  <div class="mode-tabs" id="modeTabs" role="tablist" aria-label="정산 방식">
+    <button type="button" class="mode-tab" id="modeHoleTab" data-mode="hole" role="tab" aria-selected="true">홀별 정산</button>
+    <button type="button" class="mode-tab" id="modeTotalTab" data-mode="total" role="tab" aria-selected="false">전체 홀 정산</button>
+  </div>
+
   <div class="confirm-bar" id="confirmBar">
-    <span>입력한 타수·경비·추가 룰을 기본 예시로 되돌릴까요?</span>
+    <span>입력한 타수·홀별 스코어·경비·추가 룰을 기본 예시로 되돌릴까요?</span>
     <div style="display:flex;gap:6px;flex-shrink:0;">
       <button type="button" class="mini-btn" id="cancelReset">취소</button>
       <button type="button" class="mini-btn solid" id="doReset">초기화</button>
@@ -921,7 +1374,7 @@ body {
     <div class="extra-body" id="extraBody" hidden>
       <div class="extra-divider"></div>
 
-      <label class="toggle-row" for="doubleToggle">
+      <label class="toggle-row" id="doubleRow" for="doubleToggle">
         <span class="toggle-text">
           <span class="toggle-name">배판 (전체 2배)</span>
           <span class="toggle-desc">타수 내기 손익을 2배로 계산해요</span>
@@ -929,6 +1382,7 @@ body {
         <span class="switch"><input type="checkbox" id="doubleToggle" role="switch" aria-label="배판 전체 2배"></span>
       </label>
       <p class="rule-note" id="doubleNote"></p>
+      <p class="rule-note" id="holeDoubleHint" hidden>홀별 모드에서는 아래 <b>홀별 스코어 입력</b>에서 홀마다 배판 2배를 켜요.</p>
 
       <label class="toggle-row toggle-row-gap" for="birdieToggle">
         <span class="toggle-text">
@@ -954,7 +1408,40 @@ body {
     </div>
   </section>
 
-  <section class="card">
+  <section class="card" id="specialsCard">
+    <div class="section-head">
+      <h2 class="section-title">니어니스트 · 롱기스트</h2>
+      <span class="section-note" id="specialsStatus">없음</span>
+    </div>
+    <div id="specialsTotal">
+      <div id="specialsList"></div>
+      <button type="button" class="add-event-btn" id="addSpecialBtn">＋ 이벤트 추가 (전반·후반 등)</button>
+      <p class="rule-note" id="specialsNoteTotal">수상자를 고르면 나머지 인원이 1인당 금액을 수상자에게 보내요. 수상자가 없으면 '없음'으로 두세요.</p>
+    </div>
+    <div id="specialsHole" hidden>
+      <div class="special-amount-grid">
+        <div class="special-amount-box">
+          <span class="field-label">🎯 니어니스트 1인당</span>
+          <div class="chip-row" id="specialNearestChips"></div>
+          <div class="input-row">
+            <input type="number" id="specialNearestInput" class="special-amt-input" style="width:100%" min="0" step="1000" inputmode="numeric" aria-label="니어니스트 1인당 금액">
+            <span class="unit">원</span>
+          </div>
+        </div>
+        <div class="special-amount-box">
+          <span class="field-label">🏌️ 롱기스트 1인당</span>
+          <div class="chip-row" id="specialLongestChips"></div>
+          <div class="input-row">
+            <input type="number" id="specialLongestInput" class="special-amt-input" style="width:100%" min="0" step="1000" inputmode="numeric" aria-label="롱기스트 1인당 금액">
+            <span class="unit">원</span>
+          </div>
+        </div>
+      </div>
+      <p class="rule-note" id="specialsNoteHole">수상자는 아래 <b>홀별 스코어 입력</b>의 각 홀 화면에서 골라요. 수상자가 정해진 홀만 정산에 반영돼요.</p>
+    </div>
+  </section>
+
+  <section class="card" id="scoreCard">
     <div class="section-head">
       <h2 class="section-title">스코어 입력</h2>
       <span class="section-note">이름 눌러 수정</span>
@@ -962,7 +1449,68 @@ body {
     <div class="players-list" id="playersList"></div>
   </section>
 
-  <section class="card">
+  <section class="card" id="holeCard">
+    <div class="section-head">
+      <h2 class="section-title">홀별 스코어 입력</h2>
+      <div class="hole-count-toggle" id="holeCountToggle">
+        <button type="button" id="holeCount9" data-holes="9">9홀</button>
+        <button type="button" id="holeCount18" data-holes="18">18홀</button>
+      </div>
+    </div>
+
+    <div class="hole-nav">
+      <button type="button" class="hole-nav-btn" id="holePrev" aria-label="이전 홀">◀</button>
+      <div class="hole-nav-center">
+        <div class="hole-nav-title"><span id="holeNavNum">1</span>번홀 <span class="hole-par-badge" id="holeParBadge">파 4</span></div>
+        <div class="hole-par-chips" id="holeParChips">
+          <button type="button" class="chip sm" id="holePar3" data-par="3">파 3</button>
+          <button type="button" class="chip sm" id="holePar4" data-par="4">파 4</button>
+          <button type="button" class="chip sm" id="holePar5" data-par="5">파 5</button>
+        </div>
+      </div>
+      <button type="button" class="hole-nav-btn" id="holeNext" aria-label="다음 홀">▶</button>
+    </div>
+
+    <div class="hole-strip" id="holeStrip"></div>
+
+    <div class="hole-player-list" id="holePlayers"></div>
+
+    <div class="hole-options">
+      <button type="button" class="opt-toggle" id="holeDoubleBtn" aria-pressed="false">
+        <span>
+          <span class="ot-title">🔥 배판 2배</span><br>
+          <span class="ot-desc" id="holeDoubleDesc">이 홀 타당을 2배로 계산</span>
+        </span>
+        <span class="ot-state" id="holeDoubleState">OFF</span>
+      </button>
+    </div>
+
+    <div class="hole-special-block">
+      <div class="hole-special-row">
+        <span class="hole-special-label">🎯 니어니스트 <span class="hole-special-hint" id="holeNearestHint">파3 추천</span></span>
+        <div class="chip-row" id="holeNearestChips"></div>
+      </div>
+      <div class="hole-special-row">
+        <span class="hole-special-label">🏌️ 롱기스트 <span class="hole-special-hint" id="holeLongestHint">파5 추천</span></span>
+        <div class="chip-row" id="holeLongestChips"></div>
+      </div>
+    </div>
+
+    <div class="hole-result" id="holeResult"></div>
+    <div class="hole-running" id="holeRunning"></div>
+  </section>
+
+  <section class="card" id="scorecardCard">
+    <div class="section-head">
+      <h2 class="section-title">홀별 결과 요약</h2>
+      <span class="section-note">행을 누르면 그 홀로 이동</span>
+    </div>
+    <div class="scorecard-wrap">
+      <table class="scorecard" id="scorecardTable"></table>
+    </div>
+  </section>
+
+  <section class="card" id="finalCard">
     <div class="section-head">
       <h2 class="section-title">최종 정산표</h2>
       <span class="section-note">+ 받음 / − 보냄</span>
@@ -1040,48 +1588,97 @@ function playerName(st, i) {
   return String((st.names && st.names[i]) || "").trim() || ("플레이어 " + (i + 1));
 }
 
-function computeSettlement(st) {
+/* ===== 홀별 정산 · 니어니스트/롱기스트 (순수 계산) ===== */
+const DEFAULT_PARS_9 = [4, 4, 3, 5, 3, 4, 4, 5, 4];
+const DEFAULT_PARS_18 = DEFAULT_PARS_9.concat([4, 3, 5, 4, 4, 3, 5, 4, 4]);
+const DEFAULT_SPECIAL_AMOUNT = 10000;
+
+function toIntOr(v, fallback) {
+  const n = parseInt(v, 10);
+  return Number.isFinite(n) ? n : fallback;
+}
+
+function clampHoleCount(v) {
+  return toIntOr(v, 18) === 9 ? 9 : 18;
+}
+
+function normalizeWinnerIdx(w, n) {
+  const idx = typeof w === "number" ? w : parseInt(w, 10);
+  return Number.isInteger(idx) && idx >= 0 && idx < n ? idx : -1;
+}
+
+/* 홀별 입력값을 안전한 형태로 정리 (1~18홀, 파 3~5, 타수 1~20, 수상자 -1 또는 0..n-1) */
+function normalizeHoles(st) {
   const n = st.count;
-  const activeScores = st.scores.slice(0, n);
-  const totalStrokes = activeScores.reduce((a, b) => a + b, 0);
-  const isDouble = !!st.isDouble;
-  const effectiveStake = st.stake * (isDouble ? 2 : 1);
-  const perHeadExpense = n > 0 ? Math.round(st.expense / n) : 0;
-
-  // 타수 내기: (상대들 타수 합 - 본인 타수 * (n - 1)) * 타당금액 = (totalStrokes - n * score_i) * 타당금액
-  // 배판 ON이면 타당금액을 2배로 적용. 항상 제로섬.
-  const betNet = activeScores.map((s) => (totalStrokes - n * s) * effectiveStake);
-
-  // 버디 축하금: P의 버디 1개마다 나머지 전원이 각각 birdieAmount를 P에게 지급
-  // => P의 손익 = (n * birdies[P] - totalBirdies) * birdieAmount (항상 제로섬)
-  const birdieEnabled = !!st.birdieEnabled;
-  const rawBirdies = Array.isArray(st.birdies) ? st.birdies.slice(0, n) : [];
-  const birdies = [];
-  for (let i = 0; i < n; i++) {
-    const b = parseInt(rawBirdies[i], 10);
-    birdies.push(Number.isFinite(b) && b > 0 ? Math.min(18, b) : 0);
+  const holeCount = clampHoleCount(st.holeCount);
+  const src = Array.isArray(st.holes) ? st.holes : [];
+  const holes = [];
+  for (let h = 0; h < holeCount; h++) {
+    const defPar = h < 9 ? DEFAULT_PARS_9[h] : DEFAULT_PARS_18[h];
+    const raw = src[h] || {};
+    const par = Math.max(3, Math.min(5, toIntOr(raw.par, defPar)));
+    const rawScores = Array.isArray(raw.scores) ? raw.scores : [];
+    const scores = [];
+    for (let i = 0; i < n; i++) {
+      const s = toIntOr(rawScores[i], par);
+      scores.push(Math.max(1, Math.min(20, s)));
+    }
+    holes.push({
+      par: par,
+      scores: scores,
+      double: !!raw.double,
+      nearest: normalizeWinnerIdx(raw.nearest, n),
+      longest: normalizeWinnerIdx(raw.longest, n)
+    });
   }
-  const totalBirdies = birdies.reduce((a, b) => a + b, 0);
-  const birdieAmount = birdieEnabled ? Math.max(0, parseInt(st.birdieAmount, 10) || 0) : 0;
-  const birdieNet = birdies.map((b) => (birdieEnabled ? (n * b - totalBirdies) * birdieAmount : 0));
+  return { holeCount: holeCount, holes: holes };
+}
 
-  // 공동 경비 정산: 결제자가 총액 지출, 각자 perHeadExpense 부담
-  const expNet = activeScores.map((_, i) => (i === st.payer ? st.expense : 0) - perHeadExpense);
-  // 1/N 반올림 오차(1원 등)는 결제자에게 보정해서 합계 0 유지
-  const expSum = expNet.reduce((a, b) => a + b, 0);
-  if (expSum !== 0 && st.payer < n) {
-    expNet[st.payer] -= expSum;
-  }
+/* 전체 홀 모드의 스페셜 이벤트 목록 정리 */
+function normalizeSpecialEvents(st, n) {
+  const list = Array.isArray(st.specials) ? st.specials : [];
+  const events = [];
+  list.forEach((ev) => {
+    if (!ev) return;
+    const type = ev.type === "longest" ? "longest" : "nearest";
+    const item = {
+      type: type,
+      winner: normalizeWinnerIdx(ev.winner, n),
+      amount: Math.max(0, toIntOr(ev.amount, 0))
+    };
+    if (ev.hole) item.hole = toIntOr(ev.hole, 0);
+    events.push(item);
+  });
+  return events;
+}
 
-  const totalNet = betNet.map((b, i) => b + birdieNet[i] + expNet[i]);
+/* 니어니스트/롱기스트 정산: 수상자는 나머지 (n-1)명에게서 1인당 금액을 각각 받는다.
+   수상자 없음(-1) 또는 금액 0원이면 적용하지 않는다. 항상 제로섬. */
+function applySpecialEvents(count, events) {
+  const nearestNet = new Array(count).fill(0);
+  const longestNet = new Array(count).fill(0);
+  const applied = [];
+  events.forEach((ev) => {
+    if (ev.winner < 0 || ev.winner >= count || ev.amount <= 0) return;
+    const target = ev.type === "longest" ? longestNet : nearestNet;
+    for (let i = 0; i < count; i++) {
+      target[i] += i === ev.winner ? (count - 1) * ev.amount : -ev.amount;
+    }
+    const item = { type: ev.type, winner: ev.winner, amount: ev.amount };
+    if (ev.hole) item.hole = ev.hole;
+    applied.push(item);
+  });
+  const specialNet = nearestNet.map((v, i) => v + longestNet[i]);
+  return { nearestNet: nearestNet, longestNet: longestNet, specialNet: specialNet, events: applied };
+}
 
-  // 최소 송금 계산 (그리디 매칭)
+/* 최소 송금 계산 (그리디 매칭). net[i] > 0 이면 받음, < 0 이면 보냄. */
+function buildMinTransfers(net, names) {
   const debtors = [];
   const creditors = [];
-  totalNet.forEach((val, i) => {
-    const name = playerName(st, i);
-    if (val < 0) debtors.push({ i, name, amt: -val });
-    if (val > 0) creditors.push({ i, name, amt: val });
+  net.forEach((val, i) => {
+    if (val < 0) debtors.push({ i: i, name: names[i], amt: -val });
+    if (val > 0) creditors.push({ i: i, name: names[i], amt: val });
   });
   debtors.sort((a, b) => b.amt - a.amt);
   creditors.sort((a, b) => b.amt - a.amt);
@@ -1100,20 +1697,169 @@ function computeSettlement(st) {
     if (d.amt === 0) di++;
     if (c.amt === 0) ci++;
   }
+  return transfers;
+}
+
+function computeSettlement(st) {
+  const n = st.count;
+  const mode = st.mode === "hole" ? "hole" : "total";
+  const isHole = mode === "hole";
+  const stake = Math.max(0, toIntOr(st.stake, 0));
+  const isDouble = isHole ? false : !!st.isDouble;
+  const effectiveStake = stake * (isDouble ? 2 : 1);
+  const perHeadExpense = n > 0 ? Math.round(st.expense / n) : 0;
+  const birdieEnabled = !!st.birdieEnabled;
+  const birdieAmount = birdieEnabled ? Math.max(0, toIntOr(st.birdieAmount, 0)) : 0;
+
+  const birdies = new Array(n).fill(0);
+  let activeScores;
+  let betNet;
+  let holeRows = [];
+  let totalScores = null;
+  let doubleHoleCount = 0;
+  let holeCount = 0;
+  let birdieHoles = null;
+  let events = [];
+
+  if (isHole) {
+    /* 홀별 정산: 홀마다 (그 홀 합계 − n × 본인 타수) × 타당(배판 홀은 ×2) = 쌍별 타수 차 정산.
+       홀별 합산은 전체 라운드 타수 차 정산과 수학적으로 같고, 배판이 켜진 홀만 2배가 된다.
+       버디/이글은 파보다 적은 타수(score < par)면 1개, 기존 버디 축하금 공식 재사용. */
+    const norm = normalizeHoles(st);
+    holeCount = norm.holeCount;
+    totalScores = new Array(n).fill(0);
+    betNet = new Array(n).fill(0);
+    birdieHoles = [];
+    for (let i = 0; i < n; i++) birdieHoles.push([]);
+    const sAmtNearest = Math.max(0, toIntOr(st.specialAmounts && st.specialAmounts.nearest, 0));
+    const sAmtLongest = Math.max(0, toIntOr(st.specialAmounts && st.specialAmounts.longest, 0));
+    const names = [];
+    for (let i = 0; i < n; i++) names.push(playerName(st, i));
+
+    norm.holes.forEach((hole, h) => {
+      const sum = hole.scores.reduce((a, b) => a + b, 0);
+      const eff = stake * (hole.double ? 2 : 1);
+      const hBet = hole.scores.map((s, i) => {
+        totalScores[i] += s;
+        return (sum - n * s) * eff;
+      });
+      hBet.forEach((v, i) => { betNet[i] += v; });
+
+      const minScore = Math.min.apply(null, hole.scores);
+      const winners = [];
+      hole.scores.forEach((s, i) => { if (s === minScore) winners.push(i); });
+
+      const holeBirdie = new Array(n).fill(0);
+      let holeBirdieCount = 0;
+      if (birdieEnabled) {
+        hole.scores.forEach((s, i) => {
+          if (s < hole.par) {
+            holeBirdie[i] = 1;
+            holeBirdieCount++;
+            birdies[i]++;
+            birdieHoles[i].push(h + 1);
+          }
+        });
+      }
+      const hBirdieNet = holeBirdie.map((b) => (birdieEnabled ? (n * b - holeBirdieCount) * birdieAmount : 0));
+
+      const hNear = new Array(n).fill(0);
+      const hLong = new Array(n).fill(0);
+      if (hole.nearest >= 0 && sAmtNearest > 0) {
+        for (let i = 0; i < n; i++) hNear[i] = i === hole.nearest ? (n - 1) * sAmtNearest : -sAmtNearest;
+        events.push({ type: "nearest", hole: h + 1, winner: hole.nearest, amount: sAmtNearest });
+      }
+      if (hole.longest >= 0 && sAmtLongest > 0) {
+        for (let i = 0; i < n; i++) hLong[i] = i === hole.longest ? (n - 1) * sAmtLongest : -sAmtLongest;
+        events.push({ type: "longest", hole: h + 1, winner: hole.longest, amount: sAmtLongest });
+      }
+
+      const hTotal = hBet.map((v, i) => v + hBirdieNet[i] + hNear[i] + hLong[i]);
+      if (hole.double) doubleHoleCount++;
+      holeRows.push({
+        index: h,
+        hole: h + 1,
+        par: hole.par,
+        scores: hole.scores.slice(),
+        double: hole.double,
+        effStake: eff,
+        betNet: hBet,
+        birdieNet: hBirdieNet,
+        nearestNet: hNear,
+        longestNet: hLong,
+        total: hTotal,
+        winners: winners,
+        nearest: hole.nearest,
+        longest: hole.longest,
+        transfers: buildMinTransfers(hTotal, names)
+      });
+    });
+    activeScores = totalScores.slice();
+  } else {
+    activeScores = st.scores.slice(0, n);
+    const totalStrokes = activeScores.reduce((a, b) => a + b, 0);
+    // 타수 내기: (상대들 타수 합 - 본인 타수 * (n - 1)) * 타당금액 = (totalStrokes - n * score_i) * 타당금액
+    // 배판 ON이면 타당금액을 2배로 적용. 항상 제로섬.
+    betNet = activeScores.map((s) => (totalStrokes - n * s) * effectiveStake);
+    const rawBirdies = Array.isArray(st.birdies) ? st.birdies.slice(0, n) : [];
+    for (let i = 0; i < n; i++) {
+      const b = parseInt(rawBirdies[i], 10);
+      birdies[i] = Number.isFinite(b) && b > 0 ? Math.min(18, b) : 0;
+    }
+    events = normalizeSpecialEvents(st, n);
+  }
+
+  // 버디 축하금: P의 버디 1개마다 나머지 전원이 각각 birdieAmount를 P에게 지급
+  // => P의 손익 = (n * birdies[P] - totalBirdies) * birdieAmount (항상 제로섬)
+  const totalBirdies = birdies.reduce((a, b) => a + b, 0);
+  const birdieNet = birdies.map((b) => (birdieEnabled ? (n * b - totalBirdies) * birdieAmount : 0));
+
+  // 니어니스트 · 롱기스트
+  const specials = applySpecialEvents(n, events);
+  const nearestNet = specials.nearestNet;
+  const longestNet = specials.longestNet;
+  const specialNet = specials.specialNet;
+
+  // 공동 경비 정산: 결제자가 총액 지출, 각자 perHeadExpense 부담
+  const expNet = activeScores.map((_, i) => (i === st.payer ? st.expense : 0) - perHeadExpense);
+  // 1/N 반올림 오차(1원 등)는 결제자에게 보정해서 합계 0 유지
+  const expSum = expNet.reduce((a, b) => a + b, 0);
+  if (expSum !== 0 && st.payer < n) {
+    expNet[st.payer] -= expSum;
+  }
+
+  const totalNet = betNet.map((b, i) => b + birdieNet[i] + specialNet[i] + expNet[i]);
+
+  // 최소 송금 계산 (그리디 매칭)
+  const names = [];
+  for (let i = 0; i < n; i++) names.push(playerName(st, i));
+  const transfers = buildMinTransfers(totalNet, names);
 
   return {
-    betNet,
-    birdieNet,
-    expNet,
-    totalNet,
-    perHeadExpense,
-    transfers,
-    isDouble,
-    effectiveStake,
-    birdieEnabled,
-    birdieAmount,
-    birdies,
-    totalBirdies
+    mode: mode,
+    isHole: isHole,
+    scores: activeScores,
+    totalScores: totalScores,
+    betNet: betNet,
+    birdieNet: birdieNet,
+    nearestNet: nearestNet,
+    longestNet: longestNet,
+    specialNet: specialNet,
+    specialEvents: specials.events,
+    expNet: expNet,
+    totalNet: totalNet,
+    perHeadExpense: perHeadExpense,
+    transfers: transfers,
+    isDouble: isDouble,
+    effectiveStake: effectiveStake,
+    birdieEnabled: birdieEnabled,
+    birdieAmount: birdieAmount,
+    birdies: birdies,
+    totalBirdies: totalBirdies,
+    birdieHoles: birdieHoles,
+    holeRows: holeRows,
+    holeCount: holeCount,
+    doubleHoleCount: doubleHoleCount
   };
 }
 
@@ -1184,18 +1930,46 @@ function formatDoubleRuleNote(stake, isDouble) {
 
 function buildShareText(st, calc, siteConfig, locationLike) {
   const n = st.count;
+  const isHole = calc.mode === "hole";
   const stakePart = calc.isDouble
     ? `타당 ${fmt(st.stake)}원 × 배판 2배 = ${fmt(calc.effectiveStake)}원/타`
     : `타당 ${fmt(st.stake)}원`;
-  const lines = [`[라운딩 정산표] ${n}명 · ${stakePart}`];
+  let head = `[라운딩 정산표] ${n}명 · `;
+  if (isHole) head += `홀별 정산(${calc.holeCount}홀) · `;
+  head += stakePart;
+  const lines = [head];
+
+  if (isHole && calc.doubleHoleCount > 0) {
+    const dh = [];
+    calc.holeRows.forEach((r) => { if (r.double) dh.push(r.hole + "번"); });
+    lines.push(`배판 2배 홀: ${dh.join(", ")} (타당 ${fmt(st.stake * 2)}원/타)`);
+  }
 
   if (calc.birdieEnabled && calc.totalBirdies > 0) {
     const parts = [];
     for (let i = 0; i < n; i++) {
-      if (calc.birdies[i] > 0) parts.push(`${playerName(st, i)} ${calc.birdies[i]}개`);
+      if (calc.birdies[i] > 0) {
+        let part = `${playerName(st, i)} ${calc.birdies[i]}개`;
+        if (isHole && calc.birdieHoles && calc.birdieHoles[i] && calc.birdieHoles[i].length) {
+          part += `(${calc.birdieHoles[i].join("·")}번)`;
+        }
+        parts.push(part);
+      }
     }
     lines.push(`버디 축하금: 1개당 ${fmt(calc.birdieAmount)}원 (${parts.join(", ")})`);
   }
+
+  const typeTotals = { nearest: 0, longest: 0 };
+  calc.specialEvents.forEach((ev) => { typeTotals[ev.type] += 1; });
+  const typeSeen = { nearest: 0, longest: 0 };
+  calc.specialEvents.forEach((ev) => {
+    typeSeen[ev.type] += 1;
+    const typeLabel = ev.type === "longest" ? "롱기스트" : "니어니스트";
+    let label = typeLabel;
+    if (ev.hole) label += ` ${ev.hole}번홀`;
+    else if (typeTotals[ev.type] > 1) label += ` ${typeSeen[ev.type]}`;
+    lines.push(`${label}: ${playerName(st, ev.winner)} 수상 (나머지 ${n - 1}명 각 ${fmt(ev.amount)}원, +${fmt((n - 1) * ev.amount)}원)`);
+  });
 
   if (st.expense > 0) {
     const payerName = playerName(st, st.payer);
@@ -1203,13 +1977,18 @@ function buildShareText(st, calc, siteConfig, locationLike) {
   }
 
   lines.push("----------------");
-  const showBreakdown = calc.isDouble || (calc.birdieEnabled && calc.totalBirdies > 0);
+  const hasNearest = calc.nearestNet.some((v) => v !== 0);
+  const hasLongest = calc.longestNet.some((v) => v !== 0);
+  const showBreakdown = isHole || calc.isDouble || (calc.birdieEnabled && calc.totalBirdies > 0) || calc.specialEvents.length > 0;
   for (let i = 0; i < n; i++) {
     const name = playerName(st, i);
-    let line = `${name}: ${st.scores[i]}타 | 최종 ${fmtSigned(calc.totalNet[i])}`;
+    const strokes = isHole ? calc.totalScores[i] : st.scores[i];
+    let line = `${name}: ${strokes}타 | 최종 ${fmtSigned(calc.totalNet[i])}`;
     if (showBreakdown) {
       const parts = [`타수 ${fmtSigned(calc.betNet[i])}`];
       if (calc.birdieEnabled) parts.push(`버디 ${fmtSigned(calc.birdieNet[i])}`);
+      if (hasNearest) parts.push(`니어니스트 ${fmtSigned(calc.nearestNet[i])}`);
+      if (hasLongest) parts.push(`롱기스트 ${fmtSigned(calc.longestNet[i])}`);
       if (st.expense > 0) parts.push(`경비 ${fmtSigned(calc.expNet[i])}`);
       line += ` (${parts.join(" · ")})`;
     }
@@ -1245,7 +2024,10 @@ function buildShareText(st, calc, siteConfig, locationLike) {
     isDouble: false,
     birdieEnabled: false,
     birdieAmount: 10000,
-    birdies: [0, 0, 0, 0]
+    birdies: [0, 0, 0, 0],
+    mode: "hole",
+    holeCount: 18,
+    specialAmounts: { nearest: 10000, longest: 10000 }
   };
 
   function getStored(key, fallback) {
@@ -1277,6 +2059,37 @@ function buildShareText(st, calc, siteConfig, locationLike) {
     return raw === "1" || raw === "true" || raw === "on";
   }
 
+  function defaultHole(h) {
+    const par = h < 9 ? DEFAULT_PARS_9[h] : DEFAULT_PARS_18[h];
+    return { par: par, scores: [par, par, par, par], double: false, nearest: -1, longest: -1 };
+  }
+
+  function defaultSpecials() {
+    return [
+      { type: "nearest", winner: -1, amount: DEFAULT_SPECIAL_AMOUNT },
+      { type: "longest", winner: -1, amount: DEFAULT_SPECIAL_AMOUNT }
+    ];
+  }
+
+  function loadSpecials(count) {
+    const raw = getStored("golf_specials", null);
+    let parsed = null;
+    if (raw !== null) {
+      try {
+        parsed = JSON.parse(raw);
+      } catch (e) {
+        parsed = null;
+      }
+    }
+    if (!Array.isArray(parsed) || parsed.length === 0) return defaultSpecials();
+    return parsed.map((ev) => {
+      const type = ev && ev.type === "longest" ? "longest" : "nearest";
+      let w = parseInt(ev && ev.winner, 10);
+      if (!Number.isFinite(w) || w < 0 || w >= count) w = -1;
+      return { type: type, winner: w, amount: Math.max(0, toIntOr(ev && ev.amount, 0)) };
+    });
+  }
+
   function readState() {
     const count = Math.min(4, Math.max(2, loadInt("golf_count", DEFAULTS.count)));
     const stake = Math.max(0, loadInt("golf_stake", DEFAULTS.stake));
@@ -1288,11 +2101,67 @@ function buildShareText(st, calc, siteConfig, locationLike) {
     const birdieEnabled = loadBool("golf_birdie_enabled", DEFAULTS.birdieEnabled);
     const birdieAmount = Math.max(0, loadInt("golf_birdie_amount", DEFAULTS.birdieAmount));
     const birdies = DEFAULTS.birdies.map((d, i) => Math.max(0, Math.min(18, loadInt("golf_birdie_" + i, d))));
-    return { count, stake, expense, payer, names, scores, isDouble, birdieEnabled, birdieAmount, birdies };
+
+    // 기본 진입 모드: 홀별 정산 (상단 탭으로 전체 홀 정산 전환 가능)
+    const mode = getStored("golf_mode", DEFAULTS.mode) === "total" ? "total" : "hole";
+    const holeCount = clampHoleCount(loadInt("golf_hole_count", DEFAULTS.holeCount));
+    const holes = [];
+    for (let h = 0; h < 18; h++) {
+      const def = defaultHole(h);
+      const par = Math.max(3, Math.min(5, loadInt("golf_hole_par_" + h, def.par)));
+      const holeScores = def.scores.map((d, p) => Math.max(1, Math.min(20, loadInt("golf_hole_score_" + h + "_" + p, d))));
+      const double = loadBool("golf_hole_double_" + h, false);
+      const nearRaw = loadInt("golf_hole_nearest_" + h, -1);
+      const longRaw = loadInt("golf_hole_longest_" + h, -1);
+      holes.push({
+        par: par,
+        scores: holeScores,
+        double: double,
+        nearest: nearRaw >= 0 && nearRaw < count ? nearRaw : -1,
+        longest: longRaw >= 0 && longRaw < count ? longRaw : -1
+      });
+    }
+    const specialAmounts = {
+      nearest: Math.max(0, loadInt("golf_special_nearest_amount", DEFAULT_SPECIAL_AMOUNT)),
+      longest: Math.max(0, loadInt("golf_special_longest_amount", DEFAULT_SPECIAL_AMOUNT))
+    };
+    const specials = loadSpecials(count);
+
+    return {
+      count: count,
+      stake: stake,
+      expense: expense,
+      payer: payer,
+      names: names,
+      scores: scores,
+      isDouble: isDouble,
+      birdieEnabled: birdieEnabled,
+      birdieAmount: birdieAmount,
+      birdies: birdies,
+      mode: mode,
+      holeCount: holeCount,
+      holes: holes,
+      specialAmounts: specialAmounts,
+      specials: specials,
+      holeIndex: 0
+    };
   }
 
   let state = readState();
   let lastSummaryText = "";
+  let holeInputRefs = [];
+  let holeTagRefs = [];
+
+  function mk(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined && text !== null) e.textContent = String(text);
+    return e;
+  }
+
+  function persistSpecials() {
+    setStored("golf_specials", JSON.stringify(state.specials));
+  }
 
   function renderChips() {
     document.querySelectorAll("#countChips .chip").forEach((btn) => {
@@ -1306,30 +2175,63 @@ function buildShareText(st, calc, siteConfig, locationLike) {
     });
   }
 
+  function holeDoubleCount() {
+    let c = 0;
+    for (let h = 0; h < state.holeCount; h++) {
+      if (state.holes[h].double) c++;
+    }
+    return c;
+  }
+
+  function renderModeTabs() {
+    const isHole = state.mode === "hole";
+    const holeTab = document.getElementById("modeHoleTab");
+    const totalTab = document.getElementById("modeTotalTab");
+    holeTab.classList.toggle("active", isHole);
+    totalTab.classList.toggle("active", !isHole);
+    holeTab.setAttribute("aria-selected", isHole ? "true" : "false");
+    totalTab.setAttribute("aria-selected", isHole ? "false" : "true");
+  }
+
   function renderExtra() {
+    const isHole = state.mode === "hole";
     document.getElementById("doubleToggle").checked = state.isDouble;
     document.getElementById("birdieToggle").checked = state.birdieEnabled;
     document.getElementById("birdieControls").hidden = !state.birdieEnabled;
+    document.getElementById("doubleRow").hidden = isHole;
+    document.getElementById("holeDoubleHint").hidden = !isHole;
 
     const doubleNote = document.getElementById("doubleNote");
+    doubleNote.hidden = isHole;
     doubleNote.textContent = formatDoubleRuleNote(state.stake, state.isDouble);
-    doubleNote.classList.toggle("on", state.isDouble);
+    doubleNote.classList.toggle("on", state.isDouble && !isHole);
 
     const birdieNote = document.getElementById("birdieNote");
     birdieNote.textContent = formatBirdieRuleNote(state.count, state.birdieAmount);
 
     const parts = [];
-    if (state.isDouble) parts.push("배판 2배");
+    if (isHole) {
+      const dc = holeDoubleCount();
+      if (dc > 0) parts.push("배판 " + dc + "홀");
+    } else if (state.isDouble) {
+      parts.push("배판 2배");
+    }
     if (state.birdieEnabled) parts.push("버디 " + fmt(state.birdieAmount) + "원/개");
     const status = document.getElementById("extraStatus");
     status.textContent = parts.length ? parts.join(" · ") : "꺼짐";
     status.classList.toggle("on", parts.length > 0);
 
     const stakeRuleNote = document.getElementById("stakeRuleNote");
-    stakeRuleNote.textContent = state.isDouble
-      ? `배판 2배 → ${fmt(state.stake * 2)}원/타`
-      : "스트로크 타수 차";
-    stakeRuleNote.classList.toggle("on", state.isDouble);
+    if (isHole) {
+      const dc = holeDoubleCount();
+      stakeRuleNote.textContent = dc > 0 ? `홀별 정산 · 배판 ${dc}홀 ×2` : "홀별 스트로크 타수 차";
+      stakeRuleNote.classList.toggle("on", dc > 0);
+    } else {
+      stakeRuleNote.textContent = state.isDouble
+        ? `배판 2배 → ${fmt(state.stake * 2)}원/타`
+        : "스트로크 타수 차";
+      stakeRuleNote.classList.toggle("on", state.isDouble);
+    }
   }
 
   function renderPayerOptions() {
@@ -1364,7 +2266,9 @@ function buildShareText(st, calc, siteConfig, locationLike) {
         state.names[i] = nameInput.value;
         setStored("golf_name_" + i, state.names[i]);
         renderPayerOptions();
-        renderResults();
+        renderSpecials();
+        renderHoleEditor();
+        renderHoleDerived();
       });
 
       const stepper = document.createElement("div");
@@ -1487,8 +2391,503 @@ function buildShareText(st, calc, siteConfig, locationLike) {
     }
   }
 
-  function renderResults() {
-    const calc = computeSettlement(state);
+  /* ───────── 스페셜 이벤트: 니어니스트 · 롱기스트 ───────── */
+
+  function specialEventSummary(ev) {
+    const n = state.count;
+    const w = ev.winner;
+    if (w < 0 || w >= n) return { text: "수상자 없음 — 정산에 반영되지 않아요", on: false };
+    if (ev.amount <= 0) return { text: "1인당 금액이 0원이라 반영되지 않아요", on: false };
+    const typeLabel = ev.type === "longest" ? "롱기스트" : "니어니스트";
+    return {
+      text: `${typeLabel}: ${playerName(state, w)} +${fmt((n - 1) * ev.amount)}원 · 나머지 ${n - 1}명 각 −${fmt(ev.amount)}원`,
+      on: true
+    };
+  }
+
+  function renderSpecialsStatusTotal() {
+    const n = state.count;
+    const parts = [];
+    state.specials.forEach((ev) => {
+      if (ev.winner >= 0 && ev.winner < n && ev.amount > 0) {
+        const label = ev.type === "longest" ? "롱기" : "니어";
+        parts.push(`${label} ${playerName(state, ev.winner)}`);
+      }
+    });
+    const status = document.getElementById("specialsStatus");
+    status.textContent = parts.length ? parts.join(" · ") : "없음";
+    status.classList.toggle("on", parts.length > 0);
+  }
+
+  function renderSpecialsStatusHole() {
+    const n = state.count;
+    let near = 0;
+    let lng = 0;
+    for (let h = 0; h < state.holeCount; h++) {
+      const hd = state.holes[h];
+      if (hd.nearest >= 0 && hd.nearest < n && state.specialAmounts.nearest > 0) near++;
+      if (hd.longest >= 0 && hd.longest < n && state.specialAmounts.longest > 0) lng++;
+    }
+    const parts = [];
+    if (near > 0) parts.push(`니어 ${near}홀`);
+    if (lng > 0) parts.push(`롱기 ${lng}홀`);
+    const status = document.getElementById("specialsStatus");
+    status.textContent = parts.length ? parts.join(" · ") : "없음";
+    status.classList.toggle("on", parts.length > 0);
+  }
+
+  function buildSpecialAmountChips(containerId, key) {
+    const box = document.getElementById(containerId);
+    box.innerHTML = "";
+    [5000, 10000, 20000].forEach((amt) => {
+      const label = amt === 5000 ? "5천" : amt === 10000 ? "1만" : "2만";
+      const btn = mk("button", "chip sm" + (state.specialAmounts[key] === amt ? " active" : ""), label);
+      btn.type = "button";
+      btn.addEventListener("click", () => {
+        state.specialAmounts[key] = amt;
+        setStored(key === "nearest" ? "golf_special_nearest_amount" : "golf_special_longest_amount", amt);
+        document.getElementById(key === "nearest" ? "specialNearestInput" : "specialLongestInput").value = String(amt);
+        buildSpecialAmountChips(containerId, key);
+        renderSpecialsStatusHole();
+        renderHoleDerived();
+      });
+      box.appendChild(btn);
+    });
+  }
+
+  function renderSpecialsList() {
+    const box = document.getElementById("specialsList");
+    box.innerHTML = "";
+    for (let k = 0; k < state.specials.length; k++) {
+      const ev = state.specials[k];
+      const row = mk("div", "special-row");
+
+      const head = mk("div", "special-row-head");
+      const typeChips = mk("div", "type-chips");
+      [["nearest", "🎯 니어니스트"], ["longest", "🏌️ 롱기스트"]].forEach((pair) => {
+        const type = pair[0];
+        const b = mk("button", "type-chip" + (ev.type === type ? " active" : ""), pair[1]);
+        b.type = "button";
+        b.addEventListener("click", () => {
+          ev.type = type;
+          persistSpecials();
+          renderSpecialsList();
+          renderSpecialsStatusTotal();
+          renderResults();
+        });
+        typeChips.appendChild(b);
+      });
+      head.appendChild(typeChips);
+      if (state.specials.length > 1) {
+        const del = mk("button", "special-del", "✕");
+        del.type = "button";
+        del.setAttribute("aria-label", "이벤트 삭제");
+        del.addEventListener("click", () => {
+          state.specials.splice(k, 1);
+          persistSpecials();
+          renderSpecialsList();
+          renderSpecialsStatusTotal();
+          renderResults();
+        });
+        head.appendChild(del);
+      }
+      row.appendChild(head);
+
+      const amtLine = mk("div", "special-amt-line");
+      amtLine.appendChild(mk("span", "special-amt-label", "1인당"));
+      const amtBtns = [];
+      [5000, 10000, 20000].forEach((amt) => {
+        const label = amt === 5000 ? "5천" : amt === 10000 ? "1만" : "2만";
+        const b = mk("button", "chip sm" + (ev.amount === amt ? " active" : ""), label);
+        b.type = "button";
+        b.addEventListener("click", () => {
+          ev.amount = amt;
+          persistSpecials();
+          renderSpecialsList();
+          renderSpecialsStatusTotal();
+          renderResults();
+        });
+        amtBtns.push({ amt: amt, el: b });
+        amtLine.appendChild(b);
+      });
+      const amtInput = mk("input", "special-amt-input");
+      amtInput.type = "number";
+      amtInput.min = "0";
+      amtInput.step = "1000";
+      amtInput.inputMode = "numeric";
+      amtInput.value = String(ev.amount);
+      amtInput.setAttribute("aria-label", "1인당 지급 금액");
+      amtInput.addEventListener("input", () => {
+        const val = parseInt(amtInput.value, 10);
+        ev.amount = Number.isFinite(val) && val >= 0 ? val : 0;
+        persistSpecials();
+        amtBtns.forEach((b) => b.el.classList.toggle("active", b.amt === ev.amount));
+        updateSummary();
+        renderSpecialsStatusTotal();
+        renderResults();
+      });
+      amtLine.appendChild(amtInput);
+      amtLine.appendChild(mk("span", "unit", "원"));
+      row.appendChild(amtLine);
+
+      const winnerChips = [];
+      const summary = mk("p", "special-summary");
+      const updateSummary = () => {
+        const s = specialEventSummary(ev);
+        summary.textContent = s.text;
+        summary.classList.toggle("on", s.on);
+        winnerChips.forEach((chip, idx) => chip.classList.toggle("active", idx - 1 === ev.winner));
+      };
+      const winnerRow = mk("div", "chip-row winner-row");
+      for (let w = -1; w < state.count; w++) {
+        const label = w < 0 ? "없음" : playerName(state, w);
+        const chip = mk("button", "chip sm" + (ev.winner === w ? " active" : ""), label);
+        chip.type = "button";
+        chip.addEventListener("click", () => {
+          ev.winner = w;
+          persistSpecials();
+          updateSummary();
+          renderSpecialsStatusTotal();
+          renderResults();
+        });
+        winnerChips.push(chip);
+        winnerRow.appendChild(chip);
+      }
+      row.appendChild(winnerRow);
+      row.appendChild(summary);
+      updateSummary();
+      box.appendChild(row);
+    }
+  }
+
+  function renderSpecials() {
+    const isHole = state.mode === "hole";
+    document.getElementById("specialsTotal").hidden = isHole;
+    document.getElementById("specialsHole").hidden = !isHole;
+    if (isHole) {
+      document.getElementById("specialNearestInput").value = String(state.specialAmounts.nearest);
+      document.getElementById("specialLongestInput").value = String(state.specialAmounts.longest);
+      buildSpecialAmountChips("specialNearestChips", "nearest");
+      buildSpecialAmountChips("specialLongestChips", "longest");
+      renderSpecialsStatusHole();
+    } else {
+      renderSpecialsList();
+      renderSpecialsStatusTotal();
+    }
+  }
+
+  /* ───────── 홀별 정산 에디터 ───────── */
+
+  function scoreTerm(diff) {
+    if (diff <= -3) return "알바트로스 " + diff;
+    if (diff === -2) return "이글 −2";
+    if (diff === -1) return "버디 −1";
+    if (diff === 0) return "파";
+    if (diff === 1) return "보기 +1";
+    if (diff === 2) return "더블보기 +2";
+    if (diff === 3) return "트리플보기 +3";
+    return "쿼드러플 +" + diff;
+  }
+
+  function scoreTagClass(diff) {
+    if (diff <= -1) return "score-tag win";
+    if (diff === 1) return "score-tag bogey";
+    if (diff >= 2) return "score-tag lose";
+    return "score-tag";
+  }
+
+  function scoreTagText(score, par) {
+    const diff = score - par;
+    const t = scoreTerm(diff);
+    return diff <= -1 ? t + " 🐦" : t;
+  }
+
+  function applyHoleScore(i, v) {
+    const hIdx = state.holeIndex;
+    const hole = state.holes[hIdx];
+    hole.scores[i] = v;
+    setStored("golf_hole_score_" + hIdx + "_" + i, v);
+    if (holeTagRefs[i]) {
+      holeTagRefs[i].className = scoreTagClass(v - hole.par);
+      holeTagRefs[i].textContent = scoreTagText(v, hole.par);
+    }
+    renderHoleDerived();
+  }
+
+  function renderHoleWinnerChips(containerId, key) {
+    const box = document.getElementById(containerId);
+    box.innerHTML = "";
+    const hole = state.holes[state.holeIndex];
+    for (let w = -1; w < state.count; w++) {
+      const label = w < 0 ? "없음" : playerName(state, w);
+      const chip = mk("button", "chip sm" + (hole[key] === w ? " active" : ""), label);
+      chip.type = "button";
+      chip.addEventListener("click", () => {
+        const hIdx = state.holeIndex;
+        state.holes[hIdx][key] = w;
+        setStored("golf_hole_" + key + "_" + hIdx, w);
+        renderSpecialsStatusHole();
+        renderHoleEditor();
+        renderHoleDerived();
+      });
+      box.appendChild(chip);
+    }
+  }
+
+  function renderHoleEditor() {
+    const isHole = state.mode === "hole";
+    document.getElementById("holeCard").hidden = !isHole;
+    document.getElementById("scorecardCard").hidden = !isHole;
+    document.getElementById("scoreCard").hidden = isHole;
+    if (!isHole) return;
+
+    const holeCount = state.holeCount;
+    if (state.holeIndex >= holeCount) state.holeIndex = holeCount - 1;
+    if (state.holeIndex < 0) state.holeIndex = 0;
+    const hIdx = state.holeIndex;
+    const hole = state.holes[hIdx];
+    const n = state.count;
+
+    document.getElementById("holeNavNum").textContent = String(hIdx + 1);
+    document.getElementById("holeParBadge").textContent = "파 " + hole.par;
+    [3, 4, 5].forEach((p) => {
+      document.getElementById("holePar" + p).classList.toggle("active", hole.par === p);
+    });
+    document.getElementById("holeCount9").classList.toggle("active", holeCount === 9);
+    document.getElementById("holeCount18").classList.toggle("active", holeCount === 18);
+    document.getElementById("holePrev").disabled = hIdx <= 0;
+    document.getElementById("holeNext").disabled = hIdx >= holeCount - 1;
+
+    const strip = document.getElementById("holeStrip");
+    strip.innerHTML = "";
+    for (let h = 0; h < holeCount; h++) {
+      const hd = state.holes[h];
+      let cls = "hole-pill";
+      if (h === hIdx) cls += " active";
+      if (hd.double) cls += " is-double";
+      if (hd.nearest >= 0 || hd.longest >= 0) cls += " is-special";
+      const pill = mk("button", cls, String(h + 1));
+      pill.type = "button";
+      pill.setAttribute("aria-label", (h + 1) + "번홀");
+      if (hd.double || hd.nearest >= 0 || hd.longest >= 0) pill.appendChild(mk("span", "hp-dot"));
+      pill.addEventListener("click", () => {
+        state.holeIndex = h;
+        renderHoleEditor();
+        renderHoleDerived();
+      });
+      strip.appendChild(pill);
+    }
+
+    const list = document.getElementById("holePlayers");
+    list.innerHTML = "";
+    holeInputRefs = [];
+    holeTagRefs = [];
+    for (let i = 0; i < n; i++) {
+      const row = mk("div", "hole-player-row");
+      row.dataset.idx = String(i);
+
+      const nameWrap = mk("div", "hp-name-wrap");
+      nameWrap.appendChild(mk("div", "hp-name", playerName(state, i)));
+      const tag = mk("span", scoreTagClass(hole.scores[i] - hole.par), scoreTagText(hole.scores[i], hole.par));
+      nameWrap.appendChild(tag);
+      row.appendChild(nameWrap);
+
+      const stepper = mk("div", "stepper");
+      const minus = mk("button", "step-btn", "−");
+      minus.type = "button";
+      minus.setAttribute("aria-label", `${playerName(state, i)} ${hIdx + 1}번홀 타수 빼기`);
+      minus.addEventListener("click", () => {
+        const cur = state.holes[state.holeIndex].scores[i];
+        const v = Math.max(1, cur - 1);
+        applyHoleScore(i, v);
+        if (holeInputRefs[i]) holeInputRefs[i].value = String(v);
+      });
+
+      const input = mk("input", "score-val");
+      input.type = "number";
+      input.min = "1";
+      input.max = "20";
+      input.inputMode = "numeric";
+      input.value = String(hole.scores[i]);
+      input.setAttribute("aria-label", `${playerName(state, i)} ${hIdx + 1}번홀 타수`);
+      input.addEventListener("input", () => {
+        const val = parseInt(input.value, 10);
+        if (Number.isFinite(val)) applyHoleScore(i, Math.max(1, Math.min(20, val)));
+      });
+
+      const plus = mk("button", "step-btn", "+");
+      plus.type = "button";
+      plus.setAttribute("aria-label", `${playerName(state, i)} ${hIdx + 1}번홀 타수 더하기`);
+      plus.addEventListener("click", () => {
+        const cur = state.holes[state.holeIndex].scores[i];
+        const v = Math.min(20, cur + 1);
+        applyHoleScore(i, v);
+        if (holeInputRefs[i]) holeInputRefs[i].value = String(v);
+      });
+
+      stepper.appendChild(minus);
+      stepper.appendChild(input);
+      stepper.appendChild(plus);
+      row.appendChild(stepper);
+      list.appendChild(row);
+      holeInputRefs.push(input);
+      holeTagRefs.push(tag);
+    }
+
+    const dblBtn = document.getElementById("holeDoubleBtn");
+    dblBtn.classList.toggle("on", hole.double);
+    dblBtn.setAttribute("aria-pressed", hole.double ? "true" : "false");
+    document.getElementById("holeDoubleState").textContent = hole.double ? "ON ×2" : "OFF";
+    document.getElementById("holeDoubleDesc").textContent = hole.double
+      ? `이 홀 타당 ${fmt(state.stake * 2)}원/타 적용 중`
+      : `이 홀 타당 ${fmt(state.stake)}원/타 기준`;
+
+    renderHoleWinnerChips("holeNearestChips", "nearest");
+    renderHoleWinnerChips("holeLongestChips", "longest");
+    document.getElementById("holeNearestHint").hidden = hole.par !== 3;
+    document.getElementById("holeLongestHint").hidden = hole.par !== 5;
+  }
+
+  function renderHoleResult(calc) {
+    const box = document.getElementById("holeResult");
+    box.innerHTML = "";
+    if (!calc.isHole) return;
+    const row = calc.holeRows[state.holeIndex];
+    if (!row) return;
+    const n = state.count;
+
+    const head = mk("div", "hole-result-head");
+    head.appendChild(mk("span", "hole-result-title", `${row.hole}번홀 결과`));
+    head.appendChild(mk("span", "badge even", `파 ${row.par}`));
+    if (row.double) head.appendChild(mk("span", "badge gold", "배판 2배"));
+    box.appendChild(head);
+
+    const minScore = Math.min.apply(null, row.scores);
+    const winnerLine = mk("div", "hole-winner-line");
+    if (row.winners.length === n) {
+      winnerLine.textContent = "전원 동타 — 이 홀 타수 정산 없음";
+    } else {
+      const names = row.winners.map((i) => playerName(state, i)).join(", ");
+      winnerLine.textContent = `🏆 이 홀 승자: ${names} (${minScore}타, ${scoreTerm(minScore - row.par)})`;
+    }
+    box.appendChild(winnerLine);
+
+    const extras = [];
+    row.scores.forEach((s, i) => {
+      if (calc.birdieEnabled && s < row.par) extras.push(`🐦 ${playerName(state, i)} 버디`);
+    });
+    if (row.nearest >= 0 && row.nearestNet.some((v) => v !== 0)) {
+      extras.push(`🎯 니어니스트 ${playerName(state, row.nearest)}`);
+    }
+    if (row.longest >= 0 && row.longestNet.some((v) => v !== 0)) {
+      extras.push(`🏌️ 롱기스트 ${playerName(state, row.longest)}`);
+    }
+    if (extras.length) box.appendChild(mk("div", "hole-extras", extras.join(" · ")));
+
+    const grid = mk("div", "delta-grid");
+    for (let i = 0; i < n; i++) {
+      const d = mk("div", "delta-box");
+      d.appendChild(mk("span", "delta-name", playerName(state, i)));
+      const val = row.total[i];
+      const cls = val > 0 ? "win" : val < 0 ? "lose" : "even";
+      d.appendChild(mk("span", "delta-amt " + cls, fmtSigned(val)));
+      grid.appendChild(d);
+    }
+    box.appendChild(grid);
+
+    const payBox = mk("div", "hole-pay-box");
+    const payTitle = mk("div", "hole-pay-title", "이번 홀 주고받을 금액");
+    payTitle.appendChild(mk("span", "", "이 홀에서 바로 정산"));
+    payBox.appendChild(payTitle);
+    if (row.transfers.length === 0) {
+      payBox.appendChild(mk("div", "hole-pay-empty", "이 홀은 주고받을 금액이 없어요"));
+    } else {
+      const payList = mk("div", "hole-pay-list");
+      row.transfers.forEach((t) => {
+        const item = mk("div", "hole-pay-item");
+        item.appendChild(mk("span", "pay-who", `${t.from} → ${t.to}`));
+        item.appendChild(mk("span", "pay-amt", fmt(t.amt) + "원"));
+        payList.appendChild(item);
+      });
+      payBox.appendChild(payList);
+    }
+    box.appendChild(payBox);
+  }
+
+  function renderHoleRunning(calc) {
+    const box = document.getElementById("holeRunning");
+    box.innerHTML = "";
+    if (!calc.isHole) return;
+    const title = mk("div", "hole-running-title", "지금까지 누적");
+    title.appendChild(mk("span", "", "타수·버디·스페셜 합계 (공동경비 제외)"));
+    box.appendChild(title);
+    const grid = mk("div", "summary-grid");
+    for (let i = 0; i < state.count; i++) {
+      const run = calc.betNet[i] + calc.birdieNet[i] + calc.nearestNet[i] + calc.longestNet[i];
+      const b = mk("div", "sum-box");
+      b.appendChild(mk("div", "sum-name", playerName(state, i)));
+      b.appendChild(mk("div", "sum-score", `합계 ${calc.totalScores[i]}타`));
+      const cls = run > 0 ? "win" : run < 0 ? "lose" : "even";
+      b.appendChild(mk("div", "sum-money " + cls, fmtSigned(run)));
+      grid.appendChild(b);
+    }
+    box.appendChild(grid);
+  }
+
+  function renderScorecard(calc) {
+    const table = document.getElementById("scorecardTable");
+    table.innerHTML = "";
+    if (!calc.isHole) return;
+    const n = state.count;
+
+    const thead = document.createElement("thead");
+    const hr = document.createElement("tr");
+    ["홀", "파"].forEach((t) => hr.appendChild(mk("th", "", t)));
+    for (let i = 0; i < n; i++) hr.appendChild(mk("th", "", playerName(state, i)));
+    hr.appendChild(mk("th", "", "특"));
+    thead.appendChild(hr);
+    table.appendChild(thead);
+
+    const tbody = document.createElement("tbody");
+    let parTotal = 0;
+    const tot = new Array(n).fill(0);
+    for (let h = 0; h < calc.holeCount; h++) {
+      const row = calc.holeRows[h];
+      parTotal += row.par;
+      const tr = mk("tr", "sc-row" + (h === state.holeIndex ? " current" : ""));
+      tr.appendChild(mk("td", "sc-hole", String(row.hole)));
+      tr.appendChild(mk("td", "sc-par", String(row.par)));
+      for (let i = 0; i < n; i++) {
+        tot[i] += row.scores[i];
+        const diff = row.scores[i] - row.par;
+        const cls = diff < 0 ? " under" : diff > 0 ? " over" : "";
+        tr.appendChild(mk("td", "sc-cell" + cls, String(row.scores[i])));
+      }
+      const marks = [];
+      if (row.double) marks.push("×2");
+      if (row.nearest >= 0) marks.push("🎯");
+      if (row.longest >= 0) marks.push("🏌");
+      tr.appendChild(mk("td", "sc-marks", marks.join(" ")));
+      tr.addEventListener("click", () => {
+        state.holeIndex = h;
+        renderHoleEditor();
+        renderHoleDerived();
+        const card = document.getElementById("holeCard");
+        if (card && card.scrollIntoView) card.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      tbody.appendChild(tr);
+    }
+    const ttr = mk("tr", "sc-total");
+    ttr.appendChild(mk("td", "sc-hole", "계"));
+    ttr.appendChild(mk("td", "sc-par", String(parTotal)));
+    for (let i = 0; i < n; i++) ttr.appendChild(mk("td", "sc-cell", String(tot[i])));
+    ttr.appendChild(mk("td", "sc-marks", ""));
+    tbody.appendChild(ttr);
+    table.appendChild(tbody);
+  }
+
+  function renderResults(preCalc) {
+    const calc = preCalc || computeSettlement(state);
     lastSummaryText = buildShareText(state, calc, SITE_CONFIG, window.location);
 
     const perHeadEl = document.getElementById("perHeadNote");
@@ -1498,7 +2897,10 @@ function buildShareText(st, calc, siteConfig, locationLike) {
       perHeadEl.textContent = "경비 없으면 0원으로 두면 타수 내기만 계산돼요";
     }
 
-    // 각 플레이어 하단 내기·버디 손익 표시
+    const hasNearest = calc.nearestNet.some((v) => v !== 0);
+    const hasLongest = calc.longestNet.some((v) => v !== 0);
+
+    // 각 플레이어 하단 내기·버디·스페셜 손익 표시 (전체 홀 모드 스코어 카드)
     for (let i = 0; i < state.count; i++) {
       const meta = document.getElementById("player-meta-" + i);
       if (!meta) continue;
@@ -1532,17 +2934,64 @@ function buildShareText(st, calc, siteConfig, locationLike) {
         line2.appendChild(l2Badge);
         meta.appendChild(line2);
       }
+
+      if (hasNearest) {
+        const nr = calc.nearestNet[i];
+        const nrCls = nr > 0 ? "win" : nr < 0 ? "lose" : "even";
+        const line3 = document.createElement("span");
+        line3.className = "meta-line";
+        const l3Text = document.createElement("span");
+        l3Text.textContent = "니어니스트";
+        const l3Badge = document.createElement("span");
+        l3Badge.className = "badge " + nrCls;
+        l3Badge.textContent = fmtSigned(nr);
+        line3.appendChild(l3Text);
+        line3.appendChild(l3Badge);
+        meta.appendChild(line3);
+      }
+
+      if (hasLongest) {
+        const lg = calc.longestNet[i];
+        const lgCls = lg > 0 ? "win" : lg < 0 ? "lose" : "even";
+        const line4 = document.createElement("span");
+        line4.className = "meta-line";
+        const l4Text = document.createElement("span");
+        l4Text.textContent = "롱기스트";
+        const l4Badge = document.createElement("span");
+        l4Badge.className = "badge " + lgCls;
+        l4Badge.textContent = fmtSigned(lg);
+        line4.appendChild(l4Text);
+        line4.appendChild(l4Badge);
+        meta.appendChild(line4);
+      }
     }
 
     // 적용 중인 추가 룰 안내
     const ruleNote = document.getElementById("ruleActiveNote");
     const activeParts = [];
-    if (calc.isDouble) activeParts.push(`배판 2배 (타당 ${fmt(calc.effectiveStake)}원/타)`);
+    if (calc.isHole) {
+      activeParts.push(`홀별 정산 ${calc.holeCount}홀`);
+      if (calc.doubleHoleCount > 0) {
+        const dh = [];
+        calc.holeRows.forEach((r) => { if (r.double) dh.push(r.hole + "번"); });
+        activeParts.push(`배판 2배 ${dh.join("·")}`);
+      }
+    } else if (calc.isDouble) {
+      activeParts.push(`배판 2배 (타당 ${fmt(calc.effectiveStake)}원/타)`);
+    }
     if (calc.birdieEnabled) {
       activeParts.push(
         `버디 축하금 1개당 ${fmt(calc.birdieAmount)}원` +
         (calc.totalBirdies > 0 ? ` · 버디 ${calc.totalBirdies}개` : "")
       );
+    }
+    if (calc.specialEvents.length > 0) {
+      const evParts = calc.specialEvents.map((ev) => {
+        const lab = ev.type === "longest" ? "롱기" : "니어";
+        const holePart = ev.hole ? `${ev.hole}번홀 ` : "";
+        return `${lab} ${holePart}${playerName(state, ev.winner)}(1인 ${fmt(ev.amount)}원)`;
+      });
+      activeParts.push("스페셜 " + evParts.join(" · "));
     }
     if (activeParts.length) {
       ruleNote.hidden = false;
@@ -1552,7 +3001,7 @@ function buildShareText(st, calc, siteConfig, locationLike) {
       ruleNote.textContent = "";
     }
 
-    // 최종 요약 카드 (타수 내기 / 버디 축하금 / 공동경비 → 최종)
+    // 최종 요약 카드 (타수 내기 / 버디 축하금 / 니어·롱기 / 공동경비 → 최종)
     const summaryGrid = document.getElementById("summaryGrid");
     summaryGrid.innerHTML = "";
     for (let i = 0; i < state.count; i++) {
@@ -1568,13 +3017,15 @@ function buildShareText(st, calc, siteConfig, locationLike) {
 
       const scDiv = document.createElement("div");
       scDiv.className = "sum-score";
-      scDiv.textContent = state.scores[i] + "타";
+      scDiv.textContent = (calc.isHole ? calc.totalScores[i] : state.scores[i]) + "타";
 
       const breakDiv = document.createElement("div");
       breakDiv.className = "sum-break";
 
       const rows = [{ label: "타수 내기", val: calc.betNet[i] }];
       if (calc.birdieEnabled) rows.push({ label: "버디 축하금", val: calc.birdieNet[i] });
+      if (hasNearest) rows.push({ label: "니어니스트", val: calc.nearestNet[i] });
+      if (hasLongest) rows.push({ label: "롱기스트", val: calc.longestNet[i] });
       if (state.expense > 0) rows.push({ label: "공동경비", val: calc.expNet[i] });
 
       rows.forEach((r) => {
@@ -1630,6 +3081,14 @@ function buildShareText(st, calc, siteConfig, locationLike) {
     if (fb) fb.value = lastSummaryText;
   }
 
+  function renderHoleDerived() {
+    const calc = computeSettlement(state);
+    renderHoleResult(calc);
+    renderHoleRunning(calc);
+    renderScorecard(calc);
+    renderResults(calc);
+  }
+
   function renderFooter() {
     const plan = getSitePlan(SITE_CONFIG);
     const footer = document.getElementById("siteFooter");
@@ -1672,7 +3131,53 @@ function buildShareText(st, calc, siteConfig, locationLike) {
     card.classList.toggle("open", open);
   }
 
+  function setMode(mode) {
+    state.mode = mode === "total" ? "total" : "hole";
+    setStored("golf_mode", state.mode);
+    renderModeTabs();
+    renderExtra();
+    renderSpecials();
+    renderHoleEditor();
+    renderHoleDerived();
+  }
+
+  function setHoleCount(count) {
+    state.holeCount = count === 9 ? 9 : 18;
+    setStored("golf_hole_count", state.holeCount);
+    if (state.holeIndex >= state.holeCount) state.holeIndex = state.holeCount - 1;
+    renderExtra();
+    renderSpecialsStatusHole();
+    renderHoleEditor();
+    renderHoleDerived();
+  }
+
+  function clampWinnersToCount() {
+    const n = state.count;
+    let specialsChanged = false;
+    for (let h = 0; h < 18; h++) {
+      const hd = state.holes[h];
+      if (hd.nearest >= n) {
+        hd.nearest = -1;
+        setStored("golf_hole_nearest_" + h, -1);
+      }
+      if (hd.longest >= n) {
+        hd.longest = -1;
+        setStored("golf_hole_longest_" + h, -1);
+      }
+    }
+    state.specials.forEach((ev) => {
+      if (ev.winner >= n) {
+        ev.winner = -1;
+        specialsChanged = true;
+      }
+    });
+    if (specialsChanged) persistSpecials();
+  }
+
   // 이벤트 바인딩
+  document.getElementById("modeHoleTab").addEventListener("click", () => setMode("hole"));
+  document.getElementById("modeTotalTab").addEventListener("click", () => setMode("total"));
+
   document.querySelectorAll("#countChips .chip").forEach((btn) => {
     btn.addEventListener("click", () => {
       state.count = parseInt(btn.dataset.count, 10);
@@ -1681,11 +3186,14 @@ function buildShareText(st, calc, siteConfig, locationLike) {
         setStored("golf_payer", state.payer);
       }
       setStored("golf_count", state.count);
+      clampWinnersToCount();
       renderChips();
       renderExtra();
       renderPayerOptions();
       renderPlayers();
-      renderResults();
+      renderSpecials();
+      renderHoleEditor();
+      renderHoleDerived();
     });
   });
 
@@ -1696,7 +3204,8 @@ function buildShareText(st, calc, siteConfig, locationLike) {
       document.getElementById("stakeInput").value = String(state.stake);
       renderChips();
       renderExtra();
-      renderResults();
+      renderHoleEditor();
+      renderHoleDerived();
     });
   });
 
@@ -1706,7 +3215,8 @@ function buildShareText(st, calc, siteConfig, locationLike) {
     setStored("golf_stake", state.stake);
     renderChips();
     renderExtra();
-    renderResults();
+    renderHoleEditor();
+    renderHoleDerived();
   });
 
   document.getElementById("expenseInput").addEventListener("input", (e) => {
@@ -1738,7 +3248,8 @@ function buildShareText(st, calc, siteConfig, locationLike) {
     setStored("golf_birdie_enabled", state.birdieEnabled ? "1" : "0");
     renderExtra();
     renderPlayers();
-    renderResults();
+    renderHoleEditor();
+    renderHoleDerived();
   });
 
   document.querySelectorAll("#birdieChips .chip").forEach((btn) => {
@@ -1748,7 +3259,7 @@ function buildShareText(st, calc, siteConfig, locationLike) {
       document.getElementById("birdieInput").value = String(state.birdieAmount);
       renderChips();
       renderExtra();
-      renderResults();
+      renderHoleDerived();
     });
   });
 
@@ -1758,7 +3269,98 @@ function buildShareText(st, calc, siteConfig, locationLike) {
     setStored("golf_birdie_amount", state.birdieAmount);
     renderChips();
     renderExtra();
+    renderHoleDerived();
+  });
+
+  // 스페셜 금액 (홀별 모드)
+  document.getElementById("specialNearestInput").addEventListener("input", (e) => {
+    const val = parseInt(e.target.value, 10);
+    state.specialAmounts.nearest = Number.isFinite(val) && val >= 0 ? val : 0;
+    setStored("golf_special_nearest_amount", state.specialAmounts.nearest);
+    buildSpecialAmountChips("specialNearestChips", "nearest");
+    renderSpecialsStatusHole();
+    renderHoleDerived();
+  });
+
+  document.getElementById("specialLongestInput").addEventListener("input", (e) => {
+    const val = parseInt(e.target.value, 10);
+    state.specialAmounts.longest = Number.isFinite(val) && val >= 0 ? val : 0;
+    setStored("golf_special_longest_amount", state.specialAmounts.longest);
+    buildSpecialAmountChips("specialLongestChips", "longest");
+    renderSpecialsStatusHole();
+    renderHoleDerived();
+  });
+
+  document.getElementById("addSpecialBtn").addEventListener("click", () => {
+    const n = state.count;
+    let nearCount = 0;
+    let longCount = 0;
+    state.specials.forEach((ev) => {
+      if (ev.type === "longest") longCount++;
+      else nearCount++;
+    });
+    state.specials.push({
+      type: nearCount <= longCount ? "nearest" : "longest",
+      winner: -1,
+      amount: DEFAULT_SPECIAL_AMOUNT
+    });
+    persistSpecials();
+    renderSpecialsList();
+    renderSpecialsStatusTotal();
     renderResults();
+  });
+
+  // 홀별 에디터 버튼
+  document.getElementById("holeCount9").addEventListener("click", () => setHoleCount(9));
+  document.getElementById("holeCount18").addEventListener("click", () => setHoleCount(18));
+
+  document.getElementById("holePrev").addEventListener("click", () => {
+    if (state.holeIndex > 0) {
+      state.holeIndex--;
+      renderHoleEditor();
+      renderHoleDerived();
+    }
+  });
+
+  document.getElementById("holeNext").addEventListener("click", () => {
+    if (state.holeIndex < state.holeCount - 1) {
+      state.holeIndex++;
+      renderHoleEditor();
+      renderHoleDerived();
+    }
+  });
+
+  [3, 4, 5].forEach((p) => {
+    document.getElementById("holePar" + p).addEventListener("click", () => {
+      const hIdx = state.holeIndex;
+      const hole = state.holes[hIdx];
+      const oldPar = hole.par;
+      if (oldPar === p) return;
+      let allUntouched = true;
+      for (let i = 0; i < state.count; i++) {
+        if (hole.scores[i] !== oldPar) allUntouched = false;
+      }
+      hole.par = p;
+      setStored("golf_hole_par_" + hIdx, p);
+      if (allUntouched) {
+        for (let i = 0; i < 4; i++) {
+          hole.scores[i] = p;
+          setStored("golf_hole_score_" + hIdx + "_" + i, p);
+        }
+      }
+      renderHoleEditor();
+      renderHoleDerived();
+    });
+  });
+
+  document.getElementById("holeDoubleBtn").addEventListener("click", () => {
+    const hIdx = state.holeIndex;
+    const hole = state.holes[hIdx];
+    hole.double = !hole.double;
+    setStored("golf_hole_double_" + hIdx, hole.double ? "1" : "0");
+    renderExtra();
+    renderHoleEditor();
+    renderHoleDerived();
   });
 
   document.getElementById("resetToggle").addEventListener("click", () => {
@@ -1768,6 +3370,8 @@ function buildShareText(st, calc, siteConfig, locationLike) {
     document.getElementById("confirmBar").classList.remove("show");
   });
   document.getElementById("doReset").addEventListener("click", () => {
+    const holes = [];
+    for (let h = 0; h < 18; h++) holes.push(defaultHole(h));
     state = {
       count: DEFAULTS.count,
       stake: DEFAULTS.stake,
@@ -1778,7 +3382,13 @@ function buildShareText(st, calc, siteConfig, locationLike) {
       isDouble: DEFAULTS.isDouble,
       birdieEnabled: DEFAULTS.birdieEnabled,
       birdieAmount: DEFAULTS.birdieAmount,
-      birdies: [...DEFAULTS.birdies]
+      birdies: [...DEFAULTS.birdies],
+      mode: DEFAULTS.mode,
+      holeCount: DEFAULTS.holeCount,
+      holes: holes,
+      specialAmounts: { nearest: DEFAULT_SPECIAL_AMOUNT, longest: DEFAULT_SPECIAL_AMOUNT },
+      specials: defaultSpecials(),
+      holeIndex: 0
     };
     setStored("golf_count", state.count);
     setStored("golf_stake", state.stake);
@@ -1790,6 +3400,19 @@ function buildShareText(st, calc, siteConfig, locationLike) {
     setStored("golf_birdie_enabled", "0");
     setStored("golf_birdie_amount", state.birdieAmount);
     state.birdies.forEach((b, i) => setStored("golf_birdie_" + i, b));
+    setStored("golf_mode", state.mode);
+    setStored("golf_hole_count", state.holeCount);
+    for (let h = 0; h < 18; h++) {
+      const hd = state.holes[h];
+      setStored("golf_hole_par_" + h, hd.par);
+      for (let p = 0; p < 4; p++) setStored("golf_hole_score_" + h + "_" + p, hd.scores[p]);
+      setStored("golf_hole_double_" + h, "0");
+      setStored("golf_hole_nearest_" + h, "-1");
+      setStored("golf_hole_longest_" + h, "-1");
+    }
+    setStored("golf_special_nearest_amount", state.specialAmounts.nearest);
+    setStored("golf_special_longest_amount", state.specialAmounts.longest);
+    persistSpecials();
     document.getElementById("stakeInput").value = String(state.stake);
     document.getElementById("expenseInput").value = String(state.expense);
     document.getElementById("birdieInput").value = String(state.birdieAmount);
@@ -1798,7 +3421,10 @@ function buildShareText(st, calc, siteConfig, locationLike) {
     renderExtra();
     renderPayerOptions();
     renderPlayers();
-    renderResults();
+    renderModeTabs();
+    renderSpecials();
+    renderHoleEditor();
+    renderHoleDerived();
     setExtraOpen(false);
   });
 
@@ -1817,7 +3443,10 @@ function buildShareText(st, calc, siteConfig, locationLike) {
   renderExtra();
   renderPayerOptions();
   renderPlayers();
-  renderResults();
+  renderModeTabs();
+  renderSpecials();
+  renderHoleEditor();
+  renderHoleDerived();
   renderFooter();
   setExtraOpen(state.isDouble || state.birdieEnabled);
 })();

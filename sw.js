@@ -3,7 +3,7 @@
  * - 아이콘·매니페스트 등 정적 자산: cache-first
  * - activate 시 이전 버전 캐시 정리
  */
-const CACHE_VERSION = "golf-settlement-v1";
+const CACHE_VERSION = "golf-settlement-v2";
 const CORE_ASSETS = [
   "./",
   "./index.html",
